@@ -94,6 +94,9 @@ test('the API key never appears in a URL, a query, a log setting that is not san
   const readers = [];
   for (const f of appFiles) if (read(f).includes('connection.apiKey')) readers.push(f);
   assert.deepEqual(readers.sort(), ['general/base.iml.json']);
+  // the connection's own test call reads it as a parameter, in one file only
+  const paramReaders = appFiles.filter((f) => read(f).includes('parameters.apiKey'));
+  assert.deepEqual(paramReaders, ['connections/apiKey/apiKey.communication.iml.json']);
   assert.equal(base.headers.Authorization, 'Bearer {{connection.apiKey}}');
   assert.ok(base.log.sanitize.includes('request.headers.authorization'));
   // no module or RPC puts it in a URL or query, or turns its own logging back on
@@ -116,6 +119,23 @@ test('no secret is hard-coded in any file of the repo (a grep)', () => {
     for (const re of patterns) assert.ok(!re.test(text), `${f} matches ${re}`);
   }
   assert.ok(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8').includes('.secrets/'));
+});
+
+test("the connection test is self-contained: Make does not apply the base to it (assumption, README)", () => {
+  const c = json(connections.apiKey.codeFiles.communication);
+  assert.match(c.url, /^https:\/\/be\.12hpy\.com\/v1\/organizations$/);
+  assert.equal(c.headers.Authorization, 'Bearer {{parameters.apiKey}}');
+  assert.equal(c.headers['User-Agent'], base.headers['User-Agent']);
+  assert.ok(c.log.sanitize.includes('request.headers.authorization'));
+  // the request it builds
+  const r = buildRequest({ headers: {} }, c, { parameters: { apiKey: 'test-key' } });
+  assert.equal(r.headers.Authorization, 'Bearer test-key');
+  // a 401 reads as a reconnect, other errors carry the API's sentence, and neither holds the key
+  const e401 = { type: template(c.response.error.type, { statusCode: 401 }), message: template(c.response.error.message, { statusCode: 401, body: fixture('error_401'), parameters: { apiKey: 'test-key' } }) };
+  assert.equal(e401.type, 'ConnectionError');
+  assert.match(e401.message, /^\[401\] 12happy refused the API key\. Create a new key/);
+  assert.ok(!e401.message.includes('test-key'));
+  assert.equal(template(c.response.error.message, { statusCode: 500, body: fixture('error_500') }), '[500] Something went wrong on our side.');
 });
 
 test('the User-Agent carries the package version: 12happy counts first monitors by the 12happy-make/ prefix', () => {
@@ -253,7 +273,7 @@ test('the dropdown RPCs read the key\'s organizations and monitors, with search 
   assert.deepEqual(page.data.map((m) => template(json(rpcs.listOrganizations.codeFiles.communication).response.output.value, { item: { id: m.id } })), page.data.map((m) => m.id));
   // the connection test is GET /organizations and the label is the organization's name
   const test = json(connections.apiKey.codeFiles.communication);
-  assert.equal(test.url, '/organizations');
+  assert.equal(test.url, 'https://be.12hpy.com/v1/organizations');
   assert.equal(template(test.response.metadata.value, { body: fixture('organizations') }), 'Acme Ltd');
 });
 

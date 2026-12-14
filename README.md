@@ -23,7 +23,7 @@ Only the public API, with an API key as a Bearer token (`https://be.12hpy.com/v1
 
 - **The key.** Create it in the 12happy console under **API keys** with the **For automation tools** preset: `organizations:read`, `monitors:read`, `monitors:write` and `incidents:read`, nothing else. A key without a scope gets a 403 that names it. Writing needs an owner, admin or editor key. On the Free plan there is one key, shared with the MCP server.
 - **The key lives only in the connection.** It is a `password` parameter, goes into the `Authorization` header in `general/base.iml.json` and nowhere else, and that header is listed under `log.sanitize`, so it is not in Make's execution logs. A test fails if any other file reads it, if it can reach a URL or a query, or if a module turns logging on unsanitized.
-- **The connection test** is `GET /organizations`; the connection is labelled with the organization's name.
+- **The connection test** is `GET https://be.12hpy.com/v1/organizations`; the connection is labelled with the organization's name. It is self-contained (absolute URL, its own `Authorization: Bearer {{parameters.apiKey}}` header, the same log sanitizing, a readable error on 401), because the base in `general/base.iml.json` is, as far as we know, not applied to a connection's own communication. **That is an assumption** from the reviewer's note on this repo, not re-verified against Make's docs; if it is wrong the test call still works, as it carries everything it needs. A test checks the URL is absolute and the header is there.
 - **Errors** (`general/base.iml.json`): a 401 is Make's connection error (reconnect); a 429 is Make's rate-limit error with the `Retry-After` seconds in the message, and the app does not retry; a 403 or 422 shows the API's own sentence (a missing scope, "Maintenance windows are on the Pro and Agency plans", the field messages of a 422). The message is built from the response only, never the request or the key.
 - **Rate limit.** 120 requests a minute per key on Free and Pro, 600 on Agency.
 - **Who is calling.** Every request sends `User-Agent: 12happy-make/<version>` (a test keeps it equal to `package.json`). 12happy counts organizations by that prefix and records Make as the source of a first monitor created here. Links in items carry `utm_source=make&utm_medium=listing`.
@@ -52,10 +52,11 @@ These cannot be shown without Make's own runtime, so they are the owner's first 
 
 1. **The file layout deploys.** The file names (`component.code.iml.json`), `makecomapp.json` and the `codeFiles` keys follow Make's local-development layout as documented; they were not run through Make's CLI or extension. If the first deploy rejects a file, rename or re-clone from Make and diff.
 2. **Empty optional fields are left out** of the query and body (Create a Monitor with only a target must not send `name`, `interval_seconds` and so on as empty strings; Open a Maintenance Window with no monitors must not send `monitors`). `test/iml.js` assumes Make drops them. If Make sends empty strings, the API answers 422 and the fix is in the body mappings.
-3. **`switch`, `if`, `ifempty` and `join`** behave in Make as the tests model them, including the `headers.\`retry-after\`` access in the 429 message.
-4. **Watch ... Incidents**: the `iterate.condition` that skips suppressed incidents, and the date trigger with `id`; an opened incident fires within the poll time and a resolved one fires "resolved" once; no duplicates over 24 hours.
-5. **A Free key** gets the plan sentence on Open a Maintenance Window; **one scenario returns an API error on purpose** (Make's review asks for it).
-6. **Make an API Call** with a full URL is refused by the field's pattern.
+3. **The connection test succeeds** with a real key (the base-versus-connection assumption above), and a wrong key shows the 401 sentence.
+4. **`switch`, `if`, `ifempty` and `join`** behave in Make as the tests model them, including the `headers.\`retry-after\`` access in the 429 message.
+5. **Watch ... Incidents**: the `iterate.condition` that skips suppressed incidents, and the date trigger with `id`; an opened incident fires within the poll time and a resolved one fires "resolved" once; no duplicates over 24 hours.
+6. **A Free key** gets the plan sentence on Open a Maintenance Window; **one scenario returns an API error on purpose** (Make's review asks for it).
+7. **Make an API Call** with a full URL is refused by the field's pattern.
 
 ## For the owner
 
