@@ -1,0 +1,14 @@
+[
+  {
+    "name": "monitors",
+    "label": "Monitors"
+  },
+  {
+    "name": "incidents",
+    "label": "Incidents"
+  },
+  {
+    "name": "maintenance",
+    "label": "Maintenance"
+  }
+]

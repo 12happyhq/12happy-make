@@ -1,0 +1,6 @@
+{
+  "type": "about:blank",
+  "title": "Internal error",
+  "status": 500,
+  "detail": "Something went wrong on our side."
+}

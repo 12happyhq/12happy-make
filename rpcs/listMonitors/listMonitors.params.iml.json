@@ -1,0 +1,28 @@
+[
+  {
+    "name": "q",
+    "type": "text",
+    "label": "Search",
+    "required": false,
+    "help": "Part of a monitor's name or target."
+  },
+  {
+    "name": "cursor",
+    "type": "text",
+    "label": "Cursor",
+    "required": false,
+    "help": "Where the next page starts. Set by the pagination, not by hand."
+  },
+  {
+    "name": "limit",
+    "type": "uinteger",
+    "label": "Limit",
+    "required": true,
+    "default": 100,
+    "help": "The most monitors one page shows.",
+    "validate": {
+      "min": 1,
+      "max": 100
+    }
+  }
+]

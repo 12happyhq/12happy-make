@@ -1,0 +1,9 @@
+{
+  "name": "12happy-make",
+  "version": "1.0.0",
+  "description": "12happy for Make: the app's files (JSON) and the offline tests that check them.",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test \"test/*.test.js\"" }
+}

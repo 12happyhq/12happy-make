@@ -1,0 +1,56 @@
+[
+  {
+    "name": "id",
+    "label": "Monitor ID",
+    "type": "text",
+    "help": "Monitor ID as 12happy reports it."
+  },
+  {
+    "name": "name",
+    "label": "Name",
+    "type": "text",
+    "help": "Name as 12happy reports it."
+  },
+  {
+    "name": "target",
+    "label": "Target",
+    "type": "text",
+    "help": "Target as 12happy reports it."
+  },
+  {
+    "name": "check_type",
+    "label": "Check type",
+    "type": "text",
+    "help": "Check type as 12happy reports it."
+  },
+  {
+    "name": "status",
+    "label": "Status",
+    "type": "text",
+    "help": "Status as 12happy reports it."
+  },
+  {
+    "name": "is_paused",
+    "label": "Paused",
+    "type": "boolean",
+    "help": "Paused as 12happy reports it."
+  },
+  {
+    "name": "interval_seconds",
+    "label": "Check every (seconds)",
+    "type": "number",
+    "help": "Check every (seconds) as 12happy reports it."
+  },
+  {
+    "name": "organization_id",
+    "label": "Organization ID",
+    "type": "text",
+    "help": "Organization ID as 12happy reports it."
+  },
+  {
+    "name": "console_url",
+    "label": "Link in 12happy",
+    "type": "url",
+    "help": "Link in 12happy as 12happy reports it."
+  }
+]

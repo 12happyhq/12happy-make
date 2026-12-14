@@ -1,0 +1,37 @@
+{
+  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/incidents",
+  "method": "GET",
+  "qs": {
+    "per_page": "{{parameters.limit}}",
+    "status": "closed",
+    "monitor_id": "{{parameters.monitor}}"
+  },
+  "response": {
+    "iterate": {
+      "container": "{{body.data}}",
+      "condition": "{{item.suppressed != true}}"
+    },
+    "trigger": {
+      "type": "date",
+      "order": "desc",
+      "id": "{{item.id}}",
+      "date": "{{item.closed_at}}"
+    },
+    "output": {
+      "incident_id": "{{item.id}}",
+      "monitor_id": "{{item.monitor_id}}",
+      "monitor_name": "{{item.monitor.name}}",
+      "monitor_target": "{{item.monitor.target}}",
+      "monitor_type": "{{item.monitor.check_type}}",
+      "severity": "{{item.severity}}",
+      "status": "{{item.status}}",
+      "cause": "{{item.cause}}",
+      "cause_detail": "{{item.cause_detail}}",
+      "locations": "{{join(item.confirming_regions; \", \")}}",
+      "opened_at": "{{item.opened_at}}",
+      "closed_at": "{{item.closed_at}}",
+      "duration_seconds": "{{item.duration_seconds}}",
+      "console_url": "https://app.12hpy.com/incidents/{{item.id}}?utm_source=make&utm_medium=listing"
+    }
+  }
+}

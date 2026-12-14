@@ -1,0 +1,71 @@
+[
+  {
+    "name": "organization",
+    "type": "select",
+    "label": "Organization",
+    "required": false,
+    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace.",
+    "options": "rpc://listOrganizations"
+  },
+  {
+    "name": "target",
+    "type": "text",
+    "label": "Target",
+    "required": true,
+    "help": "What to check: the address of the website or API, or for a TCP, ping or DNS check the host name."
+  },
+  {
+    "name": "name",
+    "type": "text",
+    "label": "Name",
+    "required": false,
+    "help": "A name to show. Defaults to the target."
+  },
+  {
+    "name": "check_type",
+    "type": "select",
+    "label": "Check type",
+    "required": false,
+    "help": "Defaults to HTTP. Some types are only on some plans.",
+    "options": [
+      {
+        "label": "HTTP",
+        "value": "http"
+      },
+      {
+        "label": "Keyword",
+        "value": "keyword"
+      },
+      {
+        "label": "Ping",
+        "value": "ping"
+      },
+      {
+        "label": "TCP",
+        "value": "tcp"
+      },
+      {
+        "label": "DNS",
+        "value": "dns"
+      }
+    ]
+  },
+  {
+    "name": "keyword_match",
+    "type": "text",
+    "label": "Keyword",
+    "required": false,
+    "help": "For the Keyword type: the text to look for in the page."
+  },
+  {
+    "name": "interval_seconds",
+    "type": "uinteger",
+    "label": "Check every (seconds)",
+    "required": false,
+    "help": "Advanced. An interval shorter than your plan allows (Free 300, Pro 30, Agency 15) is refused with a message that says so.",
+    "validate": {
+      "min": 10,
+      "max": 86400
+    }
+  }
+]

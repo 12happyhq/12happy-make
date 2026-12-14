@@ -1,0 +1,9 @@
+[
+  {
+    "name": "apiKey",
+    "type": "password",
+    "label": "API key",
+    "required": true,
+    "help": "Create it in the 12happy console under API keys, with the \"For automation tools\" preset (organizations:read, monitors:read, monitors:write, incidents:read). Writing needs an owner, admin or editor key. On the Free plan the one key is shared with the MCP server."
+  }
+]

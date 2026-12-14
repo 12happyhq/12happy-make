@@ -1,0 +1,14 @@
+{
+  "url": "/organizations",
+  "method": "GET",
+  "qs": {
+    "per_page": "{{parameters.limit}}"
+  },
+  "response": {
+    "iterate": "{{body.data}}",
+    "output": {
+      "label": "{{item.name}}",
+      "value": "{{item.id}}"
+    }
+  }
+}

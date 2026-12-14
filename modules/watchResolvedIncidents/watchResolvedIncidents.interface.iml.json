@@ -1,0 +1,86 @@
+[
+  {
+    "name": "incident_id",
+    "label": "Incident ID",
+    "type": "text",
+    "help": "Incident ID as 12happy reports it."
+  },
+  {
+    "name": "monitor_id",
+    "label": "Monitor ID",
+    "type": "text",
+    "help": "Monitor ID as 12happy reports it."
+  },
+  {
+    "name": "monitor_name",
+    "label": "Monitor name",
+    "type": "text",
+    "help": "Monitor name as 12happy reports it."
+  },
+  {
+    "name": "monitor_target",
+    "label": "Monitor target",
+    "type": "text",
+    "help": "Monitor target as 12happy reports it."
+  },
+  {
+    "name": "monitor_type",
+    "label": "Check type",
+    "type": "text",
+    "help": "Check type as 12happy reports it."
+  },
+  {
+    "name": "severity",
+    "label": "Severity",
+    "type": "text",
+    "help": "Severity as 12happy reports it."
+  },
+  {
+    "name": "status",
+    "label": "Status",
+    "type": "text",
+    "help": "Status as 12happy reports it."
+  },
+  {
+    "name": "cause",
+    "label": "Cause",
+    "type": "text",
+    "help": "Cause as 12happy reports it."
+  },
+  {
+    "name": "cause_detail",
+    "label": "What happened",
+    "type": "text",
+    "help": "What happened as 12happy reports it."
+  },
+  {
+    "name": "locations",
+    "label": "Locations",
+    "type": "text",
+    "help": "Locations as 12happy reports it."
+  },
+  {
+    "name": "opened_at",
+    "label": "Opened at",
+    "type": "date",
+    "help": "Opened at as 12happy reports it."
+  },
+  {
+    "name": "closed_at",
+    "label": "Closed at",
+    "type": "date",
+    "help": "Closed at as 12happy reports it."
+  },
+  {
+    "name": "duration_seconds",
+    "label": "Duration (seconds)",
+    "type": "number",
+    "help": "Duration (seconds) as 12happy reports it."
+  },
+  {
+    "name": "console_url",
+    "label": "Link in 12happy",
+    "type": "url",
+    "help": "Link in 12happy as 12happy reports it."
+  }
+]

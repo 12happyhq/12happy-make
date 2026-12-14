@@ -1,0 +1,24 @@
+{
+  "url": "/organizations/me/monitors",
+  "method": "GET",
+  "qs": {
+    "q": "{{parameters.q}}",
+    "per_page": "{{parameters.limit}}",
+    "cursor": "{{parameters.cursor}}"
+  },
+  "response": {
+    "iterate": "{{body.data}}",
+    "output": {
+      "label": "{{item.name}}",
+      "value": "{{item.id}}"
+    },
+    "pagination": {
+      "next": {
+        "condition": "{{body.meta.next_cursor}}",
+        "qs": {
+          "cursor": "{{body.meta.next_cursor}}"
+        }
+      }
+    }
+  }
+}

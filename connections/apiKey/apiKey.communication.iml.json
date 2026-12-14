@@ -1,0 +1,28 @@
+{
+  "url": "https://be.12hpy.com/v1/organizations",
+  "method": "GET",
+  "headers": {
+    "Authorization": "Bearer {{parameters.apiKey}}",
+    "Accept": "application/json",
+    "User-Agent": "12happy-make/1.0.0"
+  },
+  "qs": {
+    "per_page": 1
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.headers.Authorization"
+    ]
+  },
+  "response": {
+    "metadata": {
+      "type": "text",
+      "value": "{{body.data[1].name}}"
+    },
+    "error": {
+      "type": "{{switch(statusCode; 401; \"ConnectionError\"; \"RuntimeError\")}}",
+      "message": "[{{statusCode}}] {{switch(statusCode; 401; \"12happy refused the API key. Create a new key in the 12happy console (API keys, For automation tools) and paste it here.\"; ifempty(body.detail; body.title))}}"
+    }
+  }
+}

@@ -1,0 +1,91 @@
+[
+  {
+    "name": "url",
+    "type": "text",
+    "label": "URL",
+    "required": true,
+    "help": "A path under /v1 that starts with a slash, for example /organizations/me/monitors. A full address is refused, so the key only ever goes to 12happy.",
+    "validate": {
+      "pattern": "^/[A-Za-z0-9]"
+    }
+  },
+  {
+    "name": "method",
+    "type": "select",
+    "label": "Method",
+    "required": true,
+    "default": "GET",
+    "help": "The HTTP method.",
+    "options": [
+      {
+        "label": "GET",
+        "value": "GET"
+      },
+      {
+        "label": "POST",
+        "value": "POST"
+      },
+      {
+        "label": "PUT",
+        "value": "PUT"
+      },
+      {
+        "label": "PATCH",
+        "value": "PATCH"
+      },
+      {
+        "label": "DELETE",
+        "value": "DELETE"
+      }
+    ]
+  },
+  {
+    "name": "headers",
+    "type": "array",
+    "label": "Headers",
+    "required": false,
+    "help": "Extra request headers. The key is added for you.",
+    "spec": [
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "text",
+        "help": "The header name."
+      },
+      {
+        "name": "value",
+        "label": "Value",
+        "type": "text",
+        "help": "The header value."
+      }
+    ]
+  },
+  {
+    "name": "qs",
+    "type": "array",
+    "label": "Query string",
+    "required": false,
+    "help": "Query parameters, for example per_page.",
+    "spec": [
+      {
+        "name": "key",
+        "label": "Key",
+        "type": "text",
+        "help": "The parameter name."
+      },
+      {
+        "name": "value",
+        "label": "Value",
+        "type": "text",
+        "help": "The parameter value."
+      }
+    ]
+  },
+  {
+    "name": "body",
+    "type": "text",
+    "label": "Body",
+    "required": false,
+    "help": "The JSON body for POST, PUT and PATCH."
+  }
+]

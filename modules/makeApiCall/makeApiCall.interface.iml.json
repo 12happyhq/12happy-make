@@ -1,0 +1,20 @@
+[
+  {
+    "name": "body",
+    "label": "Body",
+    "type": "any",
+    "help": "The parsed response."
+  },
+  {
+    "name": "headers",
+    "label": "Headers",
+    "type": "any",
+    "help": "The response headers."
+  },
+  {
+    "name": "statusCode",
+    "label": "Status code",
+    "type": "number",
+    "help": "The HTTP status."
+  }
+]

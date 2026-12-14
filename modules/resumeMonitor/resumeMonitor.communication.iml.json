@@ -1,0 +1,17 @@
+{
+  "url": "/monitors/{{parameters.monitorId}}/resume",
+  "method": "POST",
+  "response": {
+    "output": {
+      "id": "{{body.data.id}}",
+      "name": "{{body.data.name}}",
+      "target": "{{body.data.target}}",
+      "check_type": "{{body.data.check_type}}",
+      "status": "{{body.data.status}}",
+      "is_paused": "{{body.data.is_paused}}",
+      "interval_seconds": "{{body.data.schedule.interval_seconds}}",
+      "organization_id": "{{body.data.organization_id}}",
+      "console_url": "https://app.12hpy.com/monitors/{{body.data.id}}?utm_source=make&utm_medium=listing"
+    }
+  }
+}

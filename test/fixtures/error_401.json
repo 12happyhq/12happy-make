@@ -1,0 +1,6 @@
+{
+  "type": "about:blank",
+  "title": "Unauthenticated",
+  "status": 401,
+  "detail": "A valid bearer token is required."
+}
