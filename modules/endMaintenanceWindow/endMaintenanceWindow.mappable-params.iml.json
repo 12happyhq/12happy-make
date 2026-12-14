@@ -1,0 +1,9 @@
+[
+  {
+    "name": "windowId",
+    "type": "text",
+    "label": "Maintenance window ID",
+    "required": true,
+    "help": "The id from Open a Maintenance Window."
+  }
+]

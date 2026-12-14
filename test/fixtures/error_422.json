@@ -1,0 +1,14 @@
+{
+  "type": "about:blank",
+  "title": "Validation failed",
+  "status": 422,
+  "detail": "The request body did not pass validation.",
+  "errors": {
+    "interval_seconds": [
+      "The interval seconds field must be at least 300."
+    ],
+    "target": [
+      "The target field is required."
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "0194f2c0-1111-7222-8333-444455556666",
+  "name": "Marketing site",
+  "target": "https://example.com/",
+  "check_type": "http",
+  "status": "paused",
+  "is_paused": true,
+  "interval_seconds": 300,
+  "organization_id": "0194f2c0-aaaa-7bbb-8ccc-ddddeeeeffff",
+  "console_url": "https://app.12hpy.com/monitors/0194f2c0-1111-7222-8333-444455556666?utm_source=make&utm_medium=listing"
+}

@@ -1,0 +1,25 @@
+{
+  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/maintenance-windows",
+  "method": "POST",
+  "body": {
+    "title": "{{parameters.title}}",
+    "duration_minutes": "{{parameters.duration_minutes}}",
+    "suppress": "{{parameters.suppress}}",
+    "monitors": "{{parameters.monitors}}"
+  },
+  "response": {
+    "output": {
+      "id": "{{body.data.id}}",
+      "organization_id": "{{body.data.organization_id}}",
+      "title": "{{body.data.title}}",
+      "starts_at": "{{body.data.starts_at}}",
+      "ends_at": "{{body.data.ends_at}}",
+      "state": "{{body.data.state}}",
+      "suppress": "{{body.data.suppress}}",
+      "applies_to": "{{body.data.applies_to}}"
+    },
+    "error": {
+      "message": "[{{statusCode}}] {{ifempty(body.detail; body.title)}}{{if(body.errors.duration_minutes; \" duration_minutes: \"; \"\")}}{{ifempty(body.errors.duration_minutes[1]; \"\")}}{{if(body.errors.monitors; \" monitors: \"; \"\")}}{{ifempty(body.errors.monitors[1]; \"\")}}{{if(body.errors.suppress; \" suppress: \"; \"\")}}{{ifempty(body.errors.suppress[1]; \"\")}}{{if(body.errors.title; \" title: \"; \"\")}}{{ifempty(body.errors.title[1]; \"\")}}{{if(statusCode = 429; \" Retry after (seconds): \"; \"\")}}{{if(statusCode = 429; headers.`retry-after`; \"\")}}"
+    }
+  }
+}

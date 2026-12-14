@@ -1,0 +1,10 @@
+[
+  {
+    "name": "monitorId",
+    "type": "select",
+    "label": "Monitor",
+    "required": true,
+    "help": "The monitor to pause.",
+    "options": "rpc://listMonitors"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/monitors",
+  "method": "POST",
+  "body": {
+    "target": "{{parameters.target}}",
+    "name": "{{parameters.name}}",
+    "check_type": "{{parameters.check_type}}",
+    "keyword_match": "{{parameters.keyword_match}}",
+    "interval_seconds": "{{parameters.interval_seconds}}"
+  },
+  "response": {
+    "output": {
+      "id": "{{body.data.id}}",
+      "name": "{{body.data.name}}",
+      "target": "{{body.data.target}}",
+      "check_type": "{{body.data.check_type}}",
+      "status": "{{body.data.status}}",
+      "is_paused": "{{body.data.is_paused}}",
+      "interval_seconds": "{{body.data.schedule.interval_seconds}}",
+      "organization_id": "{{body.data.organization_id}}",
+      "console_url": "https://app.12hpy.com/monitors/{{body.data.id}}?utm_source=make&utm_medium=listing"
+    },
+    "error": {
+      "message": "[{{statusCode}}] {{ifempty(body.detail; body.title)}}{{if(body.errors.target; \" target: \"; \"\")}}{{ifempty(body.errors.target[1]; \"\")}}{{if(body.errors.name; \" name: \"; \"\")}}{{ifempty(body.errors.name[1]; \"\")}}{{if(body.errors.check_type; \" check_type: \"; \"\")}}{{ifempty(body.errors.check_type[1]; \"\")}}{{if(body.errors.keyword_match; \" keyword_match: \"; \"\")}}{{ifempty(body.errors.keyword_match[1]; \"\")}}{{if(body.errors.interval_seconds; \" interval_seconds: \"; \"\")}}{{ifempty(body.errors.interval_seconds[1]; \"\")}}{{if(statusCode = 429; \" Retry after (seconds): \"; \"\")}}{{if(statusCode = 429; headers.`retry-after`; \"\")}}"
+    }
+  }
+}

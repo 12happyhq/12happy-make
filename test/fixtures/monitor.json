@@ -1,0 +1,28 @@
+{
+  "data": {
+    "id": "0194f2c0-1111-7222-8333-444455556666",
+    "organization_id": "0194f2c0-aaaa-7bbb-8ccc-ddddeeeeffff",
+    "name": "Marketing site",
+    "check_type": "http",
+    "target": "https://example.com/",
+    "status": "up",
+    "is_paused": false,
+    "schedule": {
+      "interval_seconds": 300,
+      "timeout_ms": 10000,
+      "region_mode": "default",
+      "home_region": "ams",
+      "regions": [
+        "ams",
+        "iad"
+      ],
+      "sensitivity": "standard",
+      "down_regions_required": 2,
+      "down_consecutive": 2,
+      "up_regions_required": 2,
+      "up_consecutive": 2,
+      "quorum": 2
+    },
+    "last_checked_at": "2026-12-05T10:00:00+00:00"
+  }
+}

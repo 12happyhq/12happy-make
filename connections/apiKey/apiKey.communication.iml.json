@@ -1,0 +1,18 @@
+{
+  "url": "/organizations",
+  "method": "GET",
+  "qs": {
+    "per_page": 1
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization"
+    ]
+  },
+  "response": {
+    "metadata": {
+      "type": "text",
+      "value": "{{body.data[1].name}}"
+    }
+  }
+}

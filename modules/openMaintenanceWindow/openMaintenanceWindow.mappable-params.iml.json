@@ -1,0 +1,59 @@
+[
+  {
+    "name": "organization",
+    "type": "select",
+    "label": "Organization",
+    "required": false,
+    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace.",
+    "options": "rpc://listOrganizations"
+  },
+  {
+    "name": "title",
+    "type": "text",
+    "label": "Title",
+    "required": false,
+    "help": "What the window is for, for example the deploy."
+  },
+  {
+    "name": "duration_minutes",
+    "type": "uinteger",
+    "label": "Duration (minutes)",
+    "required": true,
+    "help": "How long the window lasts, 1 to 10080.",
+    "validate": {
+      "min": 1,
+      "max": 10080
+    }
+  },
+  {
+    "name": "suppress",
+    "type": "select",
+    "label": "Suppress",
+    "required": false,
+    "help": "Alerts keeps checking and silences the notifications. Checks stops probing. Defaults to alerts.",
+    "options": [
+      {
+        "label": "Alerts",
+        "value": "alerts"
+      },
+      {
+        "label": "Checks",
+        "value": "checks"
+      }
+    ]
+  },
+  {
+    "name": "monitors",
+    "type": "array",
+    "label": "Monitors",
+    "required": false,
+    "help": "Leave empty for EVERY monitor in the organization.",
+    "spec": {
+      "name": "monitor",
+      "type": "select",
+      "label": "Monitor",
+      "help": "A monitor the window covers.",
+      "options": "rpc://listMonitors"
+    }
+  }
+]

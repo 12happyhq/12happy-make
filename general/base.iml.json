@@ -1,0 +1,21 @@
+{
+  "baseUrl": "https://be.12hpy.com/v1",
+  "headers": {
+    "Authorization": "Bearer {{connection.apiKey}}",
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "User-Agent": "12happy-make/1.0.0"
+  },
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.headers.Authorization"
+    ]
+  },
+  "response": {
+    "error": {
+      "type": "{{switch(statusCode; 401; \"ConnectionError\"; 429; \"RateLimitError\"; \"RuntimeError\")}}",
+      "message": "[{{statusCode}}] {{ifempty(body.detail; body.title)}}{{if(statusCode = 429; \" Retry after (seconds): \"; \"\")}}{{if(statusCode = 429; headers.`retry-after`; \"\")}}"
+    }
+  }
+}

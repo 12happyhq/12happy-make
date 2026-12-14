@@ -1,0 +1,50 @@
+[
+  {
+    "name": "id",
+    "label": "Maintenance window ID",
+    "type": "text",
+    "help": "Maintenance window ID as 12happy reports it."
+  },
+  {
+    "name": "organization_id",
+    "label": "Organization ID",
+    "type": "text",
+    "help": "Organization ID as 12happy reports it."
+  },
+  {
+    "name": "title",
+    "label": "Title",
+    "type": "text",
+    "help": "Title as 12happy reports it."
+  },
+  {
+    "name": "starts_at",
+    "label": "Starts at",
+    "type": "date",
+    "help": "Starts at as 12happy reports it."
+  },
+  {
+    "name": "ends_at",
+    "label": "Ends at",
+    "type": "date",
+    "help": "Ends at as 12happy reports it."
+  },
+  {
+    "name": "state",
+    "label": "State",
+    "type": "text",
+    "help": "State as 12happy reports it."
+  },
+  {
+    "name": "suppress",
+    "label": "Suppresses",
+    "type": "text",
+    "help": "Suppresses as 12happy reports it."
+  },
+  {
+    "name": "applies_to",
+    "label": "Applies to",
+    "type": "text",
+    "help": "Applies to as 12happy reports it."
+  }
+]
