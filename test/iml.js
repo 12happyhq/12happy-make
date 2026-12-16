@@ -78,7 +78,8 @@ const lookup = (id, scope) => {
 // Dates: `now` is scope.now (a Date, so a test can fix the clock); addHours and formatDate work in UTC.
 const FUNCTIONS = {
   addHours: (d, n) => new Date(new Date(d).getTime() + n * 3600 * 1000),
-  formatDate: (d, format) => {
+  formatDate: (d, format, zone) => {
+    if (zone !== undefined && zone !== 'UTC') throw new Error(`formatDate time zone ${zone} is not modelled by test/iml.js`);
     if (format !== 'YYYY-MM-DDTHH:mm:ss') throw new Error(`formatDate format ${format} is not modelled by test/iml.js`);
     return new Date(d).toISOString().slice(0, 19);
   },

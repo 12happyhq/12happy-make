@@ -1,16 +1,16 @@
 {
-  "url": "/events",
+  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/events",
   "method": "GET",
   "qs": {
     "event_type": "incident.opened",
     "since": "{{data.lastId}}",
+    "occurred_after": "{{if(data.lastId; \"\"; formatDate(addHours(now; -1); \"YYYY-MM-DDTHH:mm:ss\"; \"UTC\"))}}",
     "limit": 1000,
     "monitor_id": "{{parameters.monitor}}"
   },
   "response": {
     "iterate": {
-      "container": "{{body.data}}",
-      "condition": "{{if(data.lastId; true; item.occurred_at > formatDate(addHours(now; -1); \"YYYY-MM-DDTHH:mm:ss\"))}}"
+      "container": "{{body.data}}"
     },
     "trigger": {
       "type": "id",
@@ -29,13 +29,19 @@
     "output": {
       "event_id": "{{item.id}}",
       "event": "{{item.event}}",
+      "organization_id": "{{item.organization_id}}",
       "incident_id": "{{item.incident_id}}",
       "monitor_id": "{{item.monitor_id}}",
+      "monitor_name": "{{item.monitor.name}}",
+      "monitor_target": "{{item.monitor.target}}",
+      "monitor_type": "{{item.monitor.check_type}}",
       "severity": "{{item.data.severity}}",
       "status": "{{if(item.event = \"incident.closed\"; \"closed\"; \"open\")}}",
       "cause": "{{item.data.cause}}",
       "cause_detail": "{{item.data.cause_detail}}",
       "locations": "{{join(item.data.confirming_regions; \", \")}}",
+      "opened_at": "{{item.incident.opened_at}}",
+      "closed_at": "{{item.incident.closed_at}}",
       "occurred_at": "{{item.occurred_at}}",
       "console_url": "https://app.12hpy.com/incidents/{{item.incident_id}}?utm_source=make&utm_medium=listing"
     }

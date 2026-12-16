@@ -163,15 +163,19 @@ const req = (n, parameters) => buildRequest(base, comm(n), P(n, parameters));
 const TRIGGERS = { watchNewIncidents: 'incident.opened', watchResolvedIncidents: 'incident.closed' };
 const NOW = new Date('2026-12-05T11:00:00+00:00');
 
-test('the triggers read the event feed, one event type each, from the last event Make kept (since = data.lastId)', () => {
+test('the triggers read one account\'s event feed, one event type each, from the last event Make kept (since = data.lastId)', () => {
   for (const [n, type] of Object.entries(TRIGGERS)) {
-    // The first run has no last id: since is left out.
-    const first = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: {} });
+    // The first run has no last id: since is left out and occurred_after is an hour back (UTC, no offset: the API reads it as UTC).
+    const first = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: {}, now: NOW });
     assert.equal(first.method, 'GET');
-    assert.equal(first.path, '/events', `${n}: the feed has no organization in its path`);
-    assert.deepEqual(first.qs, { event_type: type, limit: 1000 }, n);
-    const next = buildRequest(base, comm(n), { parameters: { limit: 10, monitor: MONITOR_ID }, connection: { apiKey: 'k' }, data: { lastId: 4821 } });
+    assert.equal(first.path, '/organizations/me/events', `${n}: the key's own account unless an organization is picked`);
+    assert.deepEqual(first.qs, { event_type: type, occurred_after: '2026-12-05T10:00:00', limit: 1000 }, n);
+    // Later runs: since the last id, and no time filter.
+    const next = buildRequest(base, comm(n), { parameters: { limit: 10, monitor: MONITOR_ID }, connection: { apiKey: 'k' }, data: { lastId: 4821 }, now: NOW });
     assert.deepEqual(next.qs, { event_type: type, since: 4821, limit: 1000, monitor_id: MONITOR_ID }, n);
+    // A client workspace is named in the path.
+    const client = buildRequest(base, comm(n), { parameters: { limit: 10, organization: 'client-1' }, connection: { apiKey: 'k' }, data: { lastId: 4821 }, now: NOW });
+    assert.equal(client.path, '/organizations/client-1/events', n);
   }
 });
 
@@ -186,37 +190,42 @@ test('the triggers are type id, ascending, by the event id; Make is told the pag
   }
 });
 
-test('no Organization parameter on the triggers: the feed is the key\'s own account (an API key cannot act for a client there)', () => {
+test('the triggers have an Organization field again, empty by default, listing the key\'s organizations', () => {
   for (const n of Object.keys(TRIGGERS)) {
-    assert.ok(!params(n).some((p) => p.name === 'organization'), n);
-    assert.ok(!JSON.stringify(comm(n)).includes('organization'), `${n}: no organization in the request`);
+    const o = params(n).find((p) => p.name === 'organization');
+    assert.ok(o, n);
+    assert.equal(o.required, false);
+    assert.equal(o.options, 'rpc://listOrganizations');
+    assert.match(o.help, /client/i);
   }
 });
 
-/** The first run only: with no last id the module keeps what happened in the last hour, so a new scenario neither replays the whole history nor misses what happened since it was set up. */
-test('first run: only the last hour; later runs: everything after the last id', () => {
-  const cond = comm('watchNewIncidents').response.iterate.condition;
-  const old = { occurred_at: '2026-12-05T08:00:00+00:00' };
-  const recent = { occurred_at: '2026-12-05T10:30:00+00:00' };
-  const keep = (item, data) => template(cond, { item, data, now: NOW });
-  assert.equal(keep(old, {}), false);
-  assert.equal(keep(recent, {}), true);
-  assert.equal(keep(old, { lastId: 4821 }), true, 'after the first run nothing is dropped by time');
+/** The first run only: with no last id the module asks for the last hour by time (occurred_after), so a new scenario neither replays the whole history nor misses what happened since it was set up; there is no condition left to filter by in Make. */
+test('first run: the API is asked for the last hour; later runs: everything after the last id, with no time filter, and no iterate condition', () => {
+  for (const n of Object.keys(TRIGGERS)) {
+    assert.equal(comm(n).response.iterate.condition, undefined, n);
+    const first = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: {}, now: NOW });
+    assert.equal(first.qs.occurred_after, '2026-12-05T10:00:00');
+    assert.equal(first.qs.since, undefined);
+    const later = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: { lastId: 1 }, now: NOW });
+    assert.equal(later.qs.occurred_after, undefined);
+  }
 });
 
-/** Plays the 12happy feed and Make's trigger loop: request, pages, the condition, and the last id kept. */
+/** Plays the 12happy feed and Make's trigger loop: request, pages, and the last id kept. The feed filters like the API: since (exclusive), occurred_after, event_type. */
 function makeRun(events, state, { limit = 10, pageSize = 1000, now = NOW, n = 'watchNewIncidents' } = {}) {
   const c = comm(n);
   const out = [];
-  let since = state.lastId === undefined ? undefined : String(state.lastId);
+  let since;
   for (let guard = 0; guard < 500; guard++) {
-    const r = buildRequest(base, c, { parameters: { limit }, connection: { apiKey: 'k' }, data: { lastId: state.lastId } });
+    const r = buildRequest(base, c, { parameters: { limit }, connection: { apiKey: 'k' }, data: { lastId: state.lastId }, now });
     assert.equal(r.qs.event_type, TRIGGERS[n]);
-    const from = since === undefined ? 0 : Number(String(since).replace(/^evt_/, ''));
-    const rows = events.filter((e) => e.id > from && e.event === TRIGGERS[n]).sort((a, b) => a.id - b.id);
+    const from = Number(String(since ?? r.qs.since ?? 0).replace(/^evt_/, ''));
+    const after = r.qs.occurred_after ? Date.parse(`${r.qs.occurred_after}Z`) : null;
+    const rows = events.filter((e) => e.id > from && e.event === TRIGGERS[n] && (after === null || Date.parse(e.occurred_at) > after)).sort((a, b) => a.id - b.id);
     const page = rows.slice(0, Math.min(r.qs.limit, pageSize));
     const body = { data: page, meta: { next_cursor: page.length ? page[page.length - 1].cursor : `evt_${String(from).padStart(19, '0')}`, has_more: rows.length > page.length } };
-    for (const item of body.data) if (template(c.response.iterate.condition, { item, data: { lastId: state.lastId }, now })) out.push(item);
+    out.push(...body.data);
     if (!template(c.response.pagination.next.condition, { body })) break;
     since = template(c.response.pagination.next.qs.since, { body });
   }
@@ -246,15 +255,16 @@ test('simulated runs: each event once, in order; a backdated incident recorded l
   assert.deepEqual(makeRun(events, sr, { n: 'watchResolvedIncidents' }), []);
 });
 
-test('simulated runs: more than the limit waits for the next run; more than a page is followed; a first run on a long feed still finds the recent ones', () => {
+test('simulated runs: more than the limit waits for the next run; more than a page is followed; a first run on a long feed asks only for the last hour', () => {
   const events = Array.from({ length: 25 }, (_, i) => ev(i + 1, 'incident.opened', '2026-12-05T10:55:00+00:00'));
   const state = { lastId: 0 };
   assert.deepEqual(makeRun(events, state, { limit: 10 }).map((e) => e.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   assert.deepEqual(makeRun(events, state, { limit: 10, pageSize: 7 }).map((e) => e.id), [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
   assert.deepEqual(makeRun(events, state, { limit: 10 }).map((e) => e.id), [21, 22, 23, 24, 25]);
 
+  // The API does the time filtering now: a long, old feed costs one request, not a walk through 3000 events.
   const long = [...Array.from({ length: 3000 }, (_, i) => ev(i + 1, 'incident.opened', '2026-11-01T00:00:00+00:00')), ev(3001)];
-  assert.deepEqual(makeRun(long, {}, { pageSize: 500 }).map((e) => e.id), [3001], 'walks the pages to the end, keeps only the last hour');
+  assert.deepEqual(makeRun(long, {}, { pageSize: 500 }).map((e) => e.id), [3001]);
 });
 
 const OUTPUTS = {
@@ -305,12 +315,35 @@ test('an event item: flat, the ids, the severity and cause, locations joined, a 
   assert.equal(closed.occurred_at, '2026-12-05T10:06:40+00:00');
 });
 
-test('the fields an event does not carry are gone, and the README says which', () => {
+test('the monitor and the incident come from the event: name, address, type, opened and closed; null or empty where the event has none; duration is not offered', () => {
+  const out = comm('watchNewIncidents').response.output;
+  assert.equal(out.monitor_name, '{{item.monitor.name}}');
+  assert.equal(out.monitor_target, '{{item.monitor.target}}');
+  assert.equal(out.monitor_type, '{{item.monitor.check_type}}');
+  assert.equal(out.opened_at, '{{item.incident.opened_at}}');
+  assert.equal(out.closed_at, '{{item.incident.closed_at}}');
   for (const n of Object.keys(TRIGGERS)) {
     const names = code(n, 'interface').map((f) => f.name);
-    for (const lacking of ['monitor_name', 'monitor_target', 'monitor_type', 'opened_at', 'closed_at', 'duration_seconds']) assert.ok(!names.includes(lacking), `${n}: ${lacking}`);
+    for (const field of ['organization_id', 'monitor_name', 'monitor_target', 'monitor_type', 'opened_at', 'closed_at']) assert.ok(names.includes(field), `${n}: ${field}`);
+    assert.ok(!names.includes('duration_seconds'), `${n}: no date arithmetic in the IML we can test`);
   }
-  for (const lacking of ['monitor_name', 'monitor_target', 'monitor_type', 'opened_at', 'closed_at', 'duration_seconds']) assert.match(read('README.md'), new RegExp(lacking), lacking);
+  assert.match(read('README.md'), /duration_seconds/, 'the README says it is not there');
+
+  const opened = resolveMap(out, OUTPUTS.watchNewIncidents());
+  assert.deepEqual([opened.monitor_name, opened.monitor_target, opened.monitor_type], ['Shop', 'https://shop.example.com/', 'http']);
+  assert.deepEqual([opened.opened_at, opened.closed_at], ['2026-12-05T10:02:11+00:00', '2026-12-05T10:06:40+00:00'], 'an opened event of an incident that has closed since has its closed_at');
+  assert.equal(opened.organization_id, '0194f2c0-aaaa-7bbb-8ccc-ddddeeeeffff');
+
+  // A key with events:read only: the address is null and is left out; the name and type stay.
+  const noTarget = fixture('events').data[0];
+  const readOnly = resolveMap(out, { item: { ...noTarget, monitor: { ...noTarget.monitor, target: null } } });
+  assert.equal(readOnly.monitor_target, undefined);
+  assert.equal(readOnly.monitor_name, 'Shop');
+
+  // An event with no monitor and no incident (a maintenance window for the whole account).
+  const none = resolveMap(out, { item: fixture('events').data[2] });
+  for (const k of ['monitor_id', 'monitor_name', 'monitor_target', 'monitor_type', 'opened_at', 'closed_at', 'incident_id']) assert.equal(none[k], undefined, k);
+  assert.equal(none.event_id, 4840);
 });
 
 test('Create a Monitor sends only what was filled in, to the right organization', () => {
@@ -412,11 +445,18 @@ test('the error text never holds the key or the request: it is built from the re
 
 // ---------------------------------------------------------------- documented limits
 
-test('the key scope is events:read: the connection text, the README and the modules say so, and the old edge is gone', () => {
-  assert.match(json(connections.apiKey.codeFiles.params).find((p) => p.name === 'apiKey').help, /events:read/);
-  assert.match(read('README.md'), /events:read/);
-  assert.ok(!/fewer than 100 closed incidents/.test(read('README.md') + JSON.stringify(modules)), 'the closed-order limit belonged to the incidents list');
-  assert.match(read('README.md'), /newest-first|newest first/);
+test('the key scope is events:read plus monitors:read or incidents:read: the connection text, the README and the modules say so, and point to For automation tools', () => {
+  const help = json(connections.apiKey.codeFiles.params).find((p) => p.name === 'apiKey').help;
+  assert.match(help, /events:read/);
+  assert.match(help, /monitors:read or incidents:read/);
+  assert.match(help, /For automation tools/);
+  assert.match(help, /replace/);
+  const readme = read('README.md');
+  assert.match(readme, /events:read/);
+  assert.match(readme, /monitors:read` or `incidents:read/);
+  assert.match(readme, /For automation tools/);
+  assert.match(readme, /made before/);
+  assert.ok(!/fewer than 100 closed incidents/.test(readme + JSON.stringify(modules)), 'the closed-order limit belonged to the incidents list');
 });
 
 test('there is no instant trigger and no webhook module in v1', () => {

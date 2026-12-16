@@ -29,6 +29,15 @@
           "eligible": 3
         },
         "is_flapping": false
+      },
+      "monitor": {
+        "name": "Shop",
+        "target": "https://shop.example.com/",
+        "check_type": "http"
+      },
+      "incident": {
+        "opened_at": "2026-12-05T10:02:11+00:00",
+        "closed_at": "2026-12-05T10:06:40+00:00"
       }
     },
     {
@@ -60,11 +69,39 @@
           "eligible": 3
         },
         "is_flapping": false
+      },
+      "monitor": {
+        "name": "Shop",
+        "target": "https://shop.example.com/",
+        "check_type": "http"
+      },
+      "incident": {
+        "opened_at": "2026-12-05T10:02:11+00:00",
+        "closed_at": "2026-12-05T10:06:40+00:00"
+      }
+    },
+    {
+      "cursor": "evt_0000000000000004840",
+      "id": 4840,
+      "event": "incident.opened",
+      "occurred_at": "2026-12-05T10:30:00+00:00",
+      "organization_id": "0194f2c0-aaaa-7bbb-8ccc-ddddeeeeffff",
+      "incident_id": null,
+      "monitor_id": null,
+      "monitor": null,
+      "incident": null,
+      "data": {
+        "status": "down",
+        "severity": "down",
+        "confirming_regions": [],
+        "cause": "maintenance",
+        "cause_detail": "Planned.",
+        "is_flapping": false
       }
     }
   ],
   "meta": {
-    "next_cursor": "evt_0000000000000004830",
+    "next_cursor": "evt_0000000000000004840",
     "has_more": false,
     "limit": 1000
   }

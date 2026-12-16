@@ -12,6 +12,12 @@
     "help": "incident.opened or incident.closed."
   },
   {
+    "name": "organization_id",
+    "label": "Organization ID",
+    "type": "text",
+    "help": "The organization the event belongs to: the key's own, or the client when the Organization field is set."
+  },
+  {
     "name": "incident_id",
     "label": "Incident ID",
     "type": "text",
@@ -22,6 +28,24 @@
     "label": "Monitor ID",
     "type": "text",
     "help": "Monitor ID as 12happy reports it."
+  },
+  {
+    "name": "monitor_name",
+    "label": "Monitor name",
+    "type": "text",
+    "help": "The monitor's name now. Empty for an event about no monitor (a maintenance window for the whole account)."
+  },
+  {
+    "name": "monitor_target",
+    "label": "Monitor target",
+    "type": "text",
+    "help": "The monitor's address. Empty unless the key also has monitors:read or incidents:read (the For automation tools key has them), and for an event about no monitor."
+  },
+  {
+    "name": "monitor_type",
+    "label": "Check type",
+    "type": "text",
+    "help": "The monitor's check type: http, ping, tcp and so on."
   },
   {
     "name": "severity",
@@ -52,6 +76,18 @@
     "label": "Locations",
     "type": "text",
     "help": "Locations as 12happy reports it."
+  },
+  {
+    "name": "opened_at",
+    "label": "Opened at",
+    "type": "date",
+    "help": "When the incident opened (when the trouble began). Empty for an event without an incident."
+  },
+  {
+    "name": "closed_at",
+    "label": "Closed at",
+    "type": "date",
+    "help": "When the incident was closed, as it is now: also on an opened event of an incident that has closed since. Empty while it is open."
   },
   {
     "name": "occurred_at",

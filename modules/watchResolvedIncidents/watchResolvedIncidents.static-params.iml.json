@@ -1,5 +1,13 @@
 [
   {
+    "name": "organization",
+    "type": "select",
+    "label": "Organization",
+    "required": false,
+    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace: only that client's events are read.",
+    "options": "rpc://listOrganizations"
+  },
+  {
     "name": "monitor",
     "type": "select",
     "label": "Monitor",

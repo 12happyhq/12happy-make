@@ -1,13 +1,19 @@
 {
   "event_id": 4821,
   "event": "incident.opened",
+  "organization_id": "0194f2c0-aaaa-7bbb-8ccc-ddddeeeeffff",
   "incident_id": "0194f3a2-7c1e-7b52-9d3e-1f2a3b4c5d6e",
   "monitor_id": "0194f2c0-1111-7222-8333-444455556666",
+  "monitor_name": "Shop",
+  "monitor_target": "https://shop.example.com/",
+  "monitor_type": "http",
   "severity": "down",
   "status": "open",
   "cause": "http_status",
   "cause_detail": "HTTP 503 from ams and iad (2 of 2 locations).",
   "locations": "ams, iad",
+  "opened_at": "2026-12-05T10:02:11+00:00",
+  "closed_at": null,
   "occurred_at": "2026-12-05T10:02:11+00:00",
   "console_url": "https://app.12hpy.com/incidents/0194f3a2-7c1e-7b52-9d3e-1f2a3b4c5d6e?utm_source=make&utm_medium=listing"
 }
