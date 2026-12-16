@@ -1,5 +1,17 @@
 [
   {
+    "name": "event_id",
+    "label": "Event ID",
+    "type": "number",
+    "help": "The event's number in 12happy's event feed. It only grows; Make keeps it to know where it stopped."
+  },
+  {
+    "name": "event",
+    "label": "Event",
+    "type": "text",
+    "help": "incident.opened or incident.closed."
+  },
+  {
     "name": "incident_id",
     "label": "Incident ID",
     "type": "text",
@@ -10,24 +22,6 @@
     "label": "Monitor ID",
     "type": "text",
     "help": "Monitor ID as 12happy reports it."
-  },
-  {
-    "name": "monitor_name",
-    "label": "Monitor name",
-    "type": "text",
-    "help": "Monitor name as 12happy reports it."
-  },
-  {
-    "name": "monitor_target",
-    "label": "Monitor target",
-    "type": "text",
-    "help": "Monitor target as 12happy reports it."
-  },
-  {
-    "name": "monitor_type",
-    "label": "Check type",
-    "type": "text",
-    "help": "Check type as 12happy reports it."
   },
   {
     "name": "severity",
@@ -60,22 +54,10 @@
     "help": "Locations as 12happy reports it."
   },
   {
-    "name": "opened_at",
-    "label": "Opened at",
+    "name": "occurred_at",
+    "label": "Occurred at",
     "type": "date",
-    "help": "Opened at as 12happy reports it."
-  },
-  {
-    "name": "closed_at",
-    "label": "Closed at",
-    "type": "date",
-    "help": "Closed at as 12happy reports it."
-  },
-  {
-    "name": "duration_seconds",
-    "label": "Duration (seconds)",
-    "type": "number",
-    "help": "Duration (seconds) as 12happy reports it."
+    "help": "Occurred at as 12happy reports it."
   },
   {
     "name": "console_url",

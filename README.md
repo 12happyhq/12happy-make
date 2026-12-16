@@ -6,8 +6,8 @@ The source of the [12happy](https://12hpy.com) custom app for [Make](https://www
 
 | Module | Type | |
 |---|---|---|
-| Watch New Incidents | polling trigger | An incident opens: a monitor is confirmed down or degraded. Incidents opened inside a maintenance window are skipped, as no alert goes out for them either. |
-| Watch Resolved Incidents | polling trigger | An incident is resolved: the monitor is back up. |
+| Watch New Incidents | polling trigger | An incident opens: a monitor is confirmed down (`incident.opened`). A slow (degraded) monitor is a different event and is not reported. A maintenance window raises no event, so nothing inside one is. |
+| Watch Resolved Incidents | polling trigger | An incident is resolved: the monitor is back up, from down or from slow (`incident.closed`). |
 | Create a Monitor | action | Target required; name, check type, keyword and interval optional. |
 | Get a Monitor | action | One monitor: state, target, interval. |
 | Pause a Monitor / Resume a Monitor | actions | |
@@ -21,7 +21,7 @@ There is no instant (webhook) trigger in v1. Make polls on the schedule of the s
 
 Only the public API, with an API key as a Bearer token (`https://be.12hpy.com/v1`). No endpoint was added for it.
 
-- **The key.** Create it in the 12happy console under **API keys** with the **For automation tools** preset: `organizations:read`, `monitors:read`, `monitors:write` and `incidents:read`, nothing else. A key without a scope gets a 403 that names it. Writing needs an owner, admin or editor key. On the Free plan there is one key, shared with the MCP server.
+- **The key.** Create it in the 12happy console under **API keys** with the **For automation tools** preset: `organizations:read`, `monitors:read`, `monitors:write` and `incidents:read`, **plus `events:read`, which the two Watch modules need** (the preset does not carry it yet: tick it by hand). Nothing else. A key without a scope gets a 403 that names it. Writing needs an owner, admin or editor key. On the Free plan there is one key, shared with the MCP server.
 - **The key lives only in the connection.** It is a `password` parameter, goes into the `Authorization` header in `general/base.iml.json` and nowhere else, and that header is listed under `log.sanitize`, so it is not in Make's execution logs. A test fails if any other file reads it, if it can reach a URL or a query, or if a module turns logging on unsanitized.
 - **The connection test** is `GET https://be.12hpy.com/v1/organizations`; the connection is labelled with the organization's name. It is self-contained (absolute URL, its own `Authorization: Bearer {{parameters.apiKey}}` header, the same log sanitizing, a readable error on 401), because the base in `general/base.iml.json` is, as far as we know, not applied to a connection's own communication. **That is an assumption** from the reviewer's note on this repo, not re-verified against Make's docs; if it is wrong the test call still works, as it carries everything it needs. A test checks the URL is absolute and the header is there.
 - **Errors** (`general/base.iml.json`): a 401 is Make's connection error (reconnect); a 429 is Make's rate-limit error with the `Retry-After` seconds in the message, and the app does not retry; a 403 or 422 shows the API's own sentence (a missing scope, "Maintenance windows are on the Pro and Agency plans", the field messages of a 422). The message is built from the response only, never the request or the key.
@@ -29,11 +29,15 @@ Only the public API, with an API key as a Bearer token (`https://be.12hpy.com/v1
 - **Who is calling.** Every request sends `User-Agent: 12happy-make/<version>` (a test keeps it equal to `package.json`). 12happy counts organizations by that prefix and records Make as the source of a first monitor created here. Links in items carry `utm_source=make&utm_medium=listing`.
 - **Dropdowns** (RPCs): the key's organizations, and monitors with search and cursor pagination. The monitor dropdown lists the key's own organization; for an Agency client workspace, map the monitor's id into the field.
 
-## Deduplication
+## Deduplication and where a trigger starts
 
-Make remembers the incident `id` for each trigger module, so each of the two triggers reports an incident once. The same incident is one item on Watch New Incidents when it opens and one on Watch Resolved Incidents when it closes. Both order by their date field (`opened_at`, `closed_at`), newest first, and carry the incident id.
+Both triggers read the account's **event feed** (`GET /v1/events`), the list 12happy's webhooks are made from, one event type each: Watch New Incidents `incident.opened`, Watch Resolved Incidents `incident.closed`. The module is Make's type `id`, ascending, by the event's number (`item.id`); each run asks for `since = data.lastId`, the last number Make kept, so only newer events come back. That number only grows and is never backdated, so an incident the engine records late with an earlier start time (it dates an incident from when the trouble began) is still seen, once. The `Limit` is how many events one run handles (1 to 100); the rest wait for the next run, in order. Pages of 1000 are followed until the feed ends.
 
-**Known edge.** The API lists incidents by when they opened, newest first, 100 at most per page. For Watch Resolved Incidents that means an old incident that closes now is seen only if fewer than 100 closed incidents opened after it (a long outage that holds many incidents inside it). Set the module's Limit to 100. The clean fix is a closed-order filter in the API (decision D4 of the plan; not in v1). The same sentence is in the module's help.
+**The first run.** The feed has no newest-first order, so a new scenario cannot ask for "the latest". With no last number yet, the module reads the feed from its start, **keeps only the events of the last hour** (an `iterate.condition` on `occurred_at`), and Make keeps the number of the last one it returned from then on. So a new scenario starts with at most the last hour's events, and then only new ones. If nothing happened in that hour, the first run returns nothing and the next run is a first run again, until something does. A very old account is walked page by page to the end on that first run (Make caps a run at 3200 records, see "Only inside Make"). There is no "Choose where to start" list: its list would be the oldest events, not the newest.
+
+**What the account is.** The feed is the key's own organization: the triggers have **no Organization field** (an API key cannot act for a client workspace on this endpoint). Use a key made in the account to watch.
+
+**What an event does not carry**, so these fields are not on the items any more: `monitor_name`, `monitor_target`, `monitor_type` (the event holds the monitor's id), `opened_at` and `closed_at` (the event has one time, `occurred_at`, when 12happy recorded it) and `duration_seconds`. Map the monitor's id into Get a Monitor to read its name and target. What the items carry: `event_id`, `event`, `incident_id`, `monitor_id`, `severity`, `status` (`open` for opened, `closed` for resolved), `cause`, `cause_detail`, `locations`, `occurred_at`, `console_url`.
 
 ## Tests
 
@@ -43,7 +47,7 @@ npm test        # node --test, Node 22 or later; no network, no key, no Make, no
 
 - Every JSON file parses and is listed in `makecomapp.json`; internal names follow Make's rule; every module, parameter and output has a label and a help text; every trigger and RPC has a `limit` (1 to 100); every trigger defines type, order and id.
 - The key is read only in `general/base.iml.json`; log settings are sanitized; no secret is hard-coded anywhere (a grep); the User-Agent matches the version; the base URL is not a Heroku or AWS domain.
-- **The API mapping.** `test/iml.js` is a small evaluator for the few `{{...}}` expressions this app uses (paths, `ifempty`, `if`, `join`, `switch`, `=`, `!=`); an expression it does not model fails a test, so logic cannot hide in a file. With it, each module's request (method, path, query, body) is built from sample parameters and compared with the API's documented shape, and each module's output mapping is run against a fixture in `test/fixtures/`: **a mapped field that does not exist in the fixture fails.** The error table (401, 403 scope, 403 plan, 422, 429 with Retry-After, 500) is run the same way.
+- **The API mapping.** `test/iml.js` is a small evaluator for the few `{{...}}` expressions this app uses (paths, `ifempty`, `if`, `join`, `switch`, `=`, `!=`, `>`, and for dates `addHours` and `formatDate`); an expression it does not model fails a test, so logic cannot hide in a file. With it, each module's request (method, path, query, body) is built from sample parameters and compared with the API's documented shape, and each module's output mapping is run against a fixture in `test/fixtures/` (the triggers' against `events.json`, a feed page), and a small simulation plays Make's loop (since = last id, pages, the first-run condition, the id kept) against a fake feed: **a mapped field that does not exist in the fixture fails.** The error table (401, 403 scope, 403 plan, 422, 429 with Retry-After, 500) is run the same way.
 - The fixtures were written from the API's resource classes (be at `62ee74b`: `IncidentResource`, `MonitorResource`, `MaintenanceWindowResource`, `OrganizationResource`, `ProblemRenderer`) and are not recorded responses. When a test key exists, replace them with real ones.
 
 ### Only inside Make
@@ -54,7 +58,13 @@ These cannot be shown without Make's own runtime, so they are the owner's first 
 2. **Empty optional fields are left out** of the query and body (Create a Monitor with only a target must not send `name`, `interval_seconds` and so on as empty strings; Open a Maintenance Window with no monitors must not send `monitors`). `test/iml.js` assumes Make drops them. If Make sends empty strings, the API answers 422 and the fix is in the body mappings.
 3. **The connection test succeeds** with a real key (the base-versus-connection assumption above), and a wrong key shows the 401 sentence.
 4. **`switch`, `if`, `ifempty` and `join`** behave in Make as the tests model them, including the `headers.\`retry-after\`` access in the 429 message.
-5. **Watch ... Incidents**: the `iterate.condition` that skips suppressed incidents, and the date trigger with `id`; an opened incident fires within the poll time and a resolved one fires "resolved" once; no duplicates over 24 hours.
+5. **Watch ... Incidents** (the new feed design; Make's docs name `data.lastId` and say nothing of the rest, so all of this is for Elad to see in Make):
+   - `{{data.lastId}}` is empty on a new scenario's first run, and holds the last returned item's `id` (a number) afterwards, so `since` works as a query value.
+   - For type `id`, ascending, Make passes along every item the API returns after `since` and does not drop or re-order them (the docs recommend descending order and warn about 3200 records).
+   - The `pagination.next` (`has_more`, `next_cursor`) is followed until the end, and `response.limit` = `{{parameters.limit}}` is accepted as an expression and caps the items of one run after the first-run condition, not before.
+   - The first-run condition works: `item.occurred_at > formatDate(addHours(now; -1); "YYYY-MM-DDTHH:mm:ss")` compares the strings as dates, and `now` is the run's time in UTC.
+   - Make keeps the id of the last returned item even when earlier items of the same run were dropped by the condition; a first run that returns nothing leaves `data.lastId` empty (so the next run is a first run again, as described above).
+   - An opened incident fires within the poll time and a resolved one fires once; no duplicates over 24 hours; an incident recorded late with an earlier time still fires.
 6. **A Free key** gets the plan sentence on Open a Maintenance Window; **one scenario returns an API error on purpose** (Make's review asks for it).
 7. **Make an API Call** with a full URL is refused by the field's pattern.
 

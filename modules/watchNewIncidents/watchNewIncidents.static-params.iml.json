@@ -1,13 +1,5 @@
 [
   {
-    "name": "organization",
-    "type": "select",
-    "label": "Organization",
-    "required": false,
-    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace.",
-    "options": "rpc://listOrganizations"
-  },
-  {
     "name": "monitor",
     "type": "select",
     "label": "Monitor",
@@ -21,7 +13,7 @@
     "label": "Limit",
     "required": true,
     "default": 10,
-    "help": "The most incidents one run handles (1 to 100). Incidents opened inside a maintenance window are skipped: no alert goes out for them either.",
+    "help": "The most events one run handles (1 to 100). Events are read oldest first from where the last run stopped, so none is skipped: what is over the limit is handled on the next run. A maintenance window raises no event, so nothing opened inside one is reported.",
     "validate": {
       "min": 1,
       "max": 100

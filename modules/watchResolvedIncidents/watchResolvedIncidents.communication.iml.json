@@ -1,37 +1,43 @@
 {
-  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/incidents",
+  "url": "/events",
   "method": "GET",
   "qs": {
-    "per_page": "{{parameters.limit}}",
-    "status": "closed",
+    "event_type": "incident.closed",
+    "since": "{{data.lastId}}",
+    "limit": 1000,
     "monitor_id": "{{parameters.monitor}}"
   },
   "response": {
     "iterate": {
       "container": "{{body.data}}",
-      "condition": "{{item.suppressed != true}}"
+      "condition": "{{if(data.lastId; true; item.occurred_at > formatDate(addHours(now; -1); \"YYYY-MM-DDTHH:mm:ss\"))}}"
     },
     "trigger": {
-      "type": "date",
-      "order": "desc",
-      "id": "{{item.id}}",
-      "date": "{{item.closed_at}}"
+      "type": "id",
+      "order": "asc",
+      "id": "{{item.id}}"
+    },
+    "limit": "{{parameters.limit}}",
+    "pagination": {
+      "next": {
+        "condition": "{{body.meta.has_more}}",
+        "qs": {
+          "since": "{{body.meta.next_cursor}}"
+        }
+      }
     },
     "output": {
-      "incident_id": "{{item.id}}",
+      "event_id": "{{item.id}}",
+      "event": "{{item.event}}",
+      "incident_id": "{{item.incident_id}}",
       "monitor_id": "{{item.monitor_id}}",
-      "monitor_name": "{{item.monitor.name}}",
-      "monitor_target": "{{item.monitor.target}}",
-      "monitor_type": "{{item.monitor.check_type}}",
-      "severity": "{{item.severity}}",
-      "status": "{{item.status}}",
-      "cause": "{{item.cause}}",
-      "cause_detail": "{{item.cause_detail}}",
-      "locations": "{{join(item.confirming_regions; \", \")}}",
-      "opened_at": "{{item.opened_at}}",
-      "closed_at": "{{item.closed_at}}",
-      "duration_seconds": "{{item.duration_seconds}}",
-      "console_url": "https://app.12hpy.com/incidents/{{item.id}}?utm_source=make&utm_medium=listing"
+      "severity": "{{item.data.severity}}",
+      "status": "{{if(item.event = \"incident.closed\"; \"closed\"; \"open\")}}",
+      "cause": "{{item.data.cause}}",
+      "cause_detail": "{{item.data.cause_detail}}",
+      "locations": "{{join(item.data.confirming_regions; \", \")}}",
+      "occurred_at": "{{item.occurred_at}}",
+      "console_url": "https://app.12hpy.com/incidents/{{item.incident_id}}?utm_source=make&utm_medium=listing"
     }
   }
 }

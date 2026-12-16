@@ -4,8 +4,8 @@
 // request and the output mapping of every module can be checked offline against API fixtures.
 //
 // It is NOT Make's runtime. It knows plain paths (parameters.x, item.a.b, body.data[1] with Make's
-// 1-based index, headers.`retry-after`), strings, numbers, true/false, = and !=, and exactly these
-// functions: ifempty, if, join, switch. Anything else throws, so the app files cannot quietly grow
+// 1-based index, headers.`retry-after`), strings, numbers, true/false, = != and >, and exactly these
+// functions: ifempty, if, join, switch, and for dates addHours and formatDate (UTC) with `now` (scope.now, so a test can fix the clock). Anything else throws, so the app files cannot quietly grow
 // logic this file does not model. What Make itself does with the result (see README) is not tested here.
 
 const isEmpty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -30,18 +30,21 @@ const tokenize = (src) => {
     } else if ('();'.includes(c)) {
       out.push({ t: c });
       i++;
+    } else if (c === '>') {
+      out.push({ t: 'op', v: '>' });
+      i++;
     } else if (c === '=' || (c === '!' && src[i + 1] === '=')) {
       out.push({ t: 'op', v: c === '=' ? '=' : '!=' });
       i += c === '=' ? 1 : 2;
-    } else if (/[0-9]/.test(c)) {
-      const m = /^[0-9]+(\.[0-9]+)?/.exec(src.slice(i));
+    } else if (/[0-9]/.test(c) || (c === '-' && /[0-9]/.test(src[i + 1] ?? ''))) {
+      const m = /^-?[0-9]+(\.[0-9]+)?/.exec(src.slice(i));
       out.push({ t: 'num', v: Number(m[0]) });
       i += m[0].length;
     } else {
       // a path or a function name: letters, digits, dots, [n], `quoted segments`
       let j = i;
       let tick = false;
-      while (j < src.length && (tick || !/[\s();=!]/.test(src[j]))) {
+      while (j < src.length && (tick || !/[\s();=!>]/.test(src[j]))) {
         if (src[j] === '`') tick = !tick;
         j++;
       }
@@ -63,6 +66,7 @@ const segments = (id) => {
 const lookup = (id, scope) => {
   if (id === 'true') return true;
   if (id === 'false') return false;
+  if (id === 'now') return scope.now ?? new Date();
   let cur = scope;
   for (const seg of segments(id)) {
     if (cur === undefined || cur === null) return undefined;
@@ -71,7 +75,13 @@ const lookup = (id, scope) => {
   return cur;
 };
 
+// Dates: `now` is scope.now (a Date, so a test can fix the clock); addHours and formatDate work in UTC.
 const FUNCTIONS = {
+  addHours: (d, n) => new Date(new Date(d).getTime() + n * 3600 * 1000),
+  formatDate: (d, format) => {
+    if (format !== 'YYYY-MM-DDTHH:mm:ss') throw new Error(`formatDate format ${format} is not modelled by test/iml.js`);
+    return new Date(d).toISOString().slice(0, 19);
+  },
   ifempty: (a, b) => (isEmpty(a) ? b : a),
   if: (c, a, b) => (truthy(c) ? a : b),
   join: (arr, sep) => (Array.isArray(arr) ? arr.join(sep) : ''),
@@ -112,6 +122,7 @@ const evaluate = (src, scope) => {
     if (peek() && peek().t === 'op') {
       const op = tokens[p++].v;
       const right = term();
+      if (op === '>') return typeof left === 'string' && typeof right === 'string' ? left > right : Number(left) > Number(right);
       return op === '=' ? left === right : left !== right;
     }
     return left;
