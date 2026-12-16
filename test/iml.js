@@ -83,6 +83,8 @@ const FUNCTIONS = {
     if (format !== 'YYYY-MM-DDTHH:mm:ss') throw new Error(`formatDate format ${format} is not modelled by test/iml.js`);
     return new Date(d).toISOString().slice(0, 19);
   },
+  encodeURL: (v) => encodeURIComponent(String(v ?? '')),
+  contains: (text, search) => String(text ?? '').includes(String(search)),
   ifempty: (a, b) => (isEmpty(a) ? b : a),
   if: (c, a, b) => (truthy(c) ? a : b),
   join: (arr, sep) => (Array.isArray(arr) ? arr.join(sep) : ''),

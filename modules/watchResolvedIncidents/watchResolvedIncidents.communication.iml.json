@@ -1,10 +1,10 @@
 {
-  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/events",
+  "url": "/organizations/{{if(contains(ifempty(parameters.organization; \"me\"); \".\"); \"invalid\"; encodeURL(ifempty(parameters.organization; \"me\")))}}/events",
   "method": "GET",
   "qs": {
     "event_type": "incident.closed",
     "since": "{{data.lastId}}",
-    "occurred_after": "{{if(data.lastId; \"\"; formatDate(addHours(now; -1); \"YYYY-MM-DDTHH:mm:ss\"; \"UTC\"))}}",
+    "occurred_after": "{{if(data.lastId; \"\"; formatDate(addHours(now; -24); \"YYYY-MM-DDTHH:mm:ss\"; \"UTC\"))}}",
     "limit": 1000,
     "monitor_id": "{{parameters.monitor}}"
   },

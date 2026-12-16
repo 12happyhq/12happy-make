@@ -1,5 +1,5 @@
 {
-  "url": "/organizations/{{ifempty(parameters.organization; \"me\")}}/monitors",
+  "url": "/organizations/{{if(contains(ifempty(parameters.organization; \"me\"); \".\"); \"invalid\"; encodeURL(ifempty(parameters.organization; \"me\")))}}/monitors",
   "method": "POST",
   "body": {
     "target": "{{parameters.target}}",

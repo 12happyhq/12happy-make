@@ -165,11 +165,11 @@ const NOW = new Date('2026-12-05T11:00:00+00:00');
 
 test('the triggers read one account\'s event feed, one event type each, from the last event Make kept (since = data.lastId)', () => {
   for (const [n, type] of Object.entries(TRIGGERS)) {
-    // The first run has no last id: since is left out and occurred_after is an hour back (UTC, no offset: the API reads it as UTC).
+    // The first run has no last id: since is left out and occurred_after is 24 hours back (UTC, no offset: the API reads it as UTC).
     const first = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: {}, now: NOW });
     assert.equal(first.method, 'GET');
     assert.equal(first.path, '/organizations/me/events', `${n}: the key's own account unless an organization is picked`);
-    assert.deepEqual(first.qs, { event_type: type, occurred_after: '2026-12-05T10:00:00', limit: 1000 }, n);
+    assert.deepEqual(first.qs, { event_type: type, occurred_after: '2026-12-04T11:00:00', limit: 1000 }, n);
     // Later runs: since the last id, and no time filter.
     const next = buildRequest(base, comm(n), { parameters: { limit: 10, monitor: MONITOR_ID }, connection: { apiKey: 'k' }, data: { lastId: 4821 }, now: NOW });
     assert.deepEqual(next.qs, { event_type: type, since: 4821, limit: 1000, monitor_id: MONITOR_ID }, n);
@@ -200,12 +200,12 @@ test('the triggers have an Organization field again, empty by default, listing t
   }
 });
 
-/** The first run only: with no last id the module asks for the last hour by time (occurred_after), so a new scenario neither replays the whole history nor misses what happened since it was set up; there is no condition left to filter by in Make. */
-test('first run: the API is asked for the last hour; later runs: everything after the last id, with no time filter, and no iterate condition', () => {
+/** The first run only: with no last id the module asks for the last 24 hours by time (occurred_after), so a new scenario neither replays the whole history nor misses what happened since it was set up; there is no condition left to filter by in Make. */
+test('first run: the API is asked for the last 24 hours; later runs: everything after the last id, with no time filter, and no iterate condition', () => {
   for (const n of Object.keys(TRIGGERS)) {
     assert.equal(comm(n).response.iterate.condition, undefined, n);
     const first = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: {}, now: NOW });
-    assert.equal(first.qs.occurred_after, '2026-12-05T10:00:00');
+    assert.equal(first.qs.occurred_after, '2026-12-04T11:00:00');
     assert.equal(first.qs.since, undefined);
     const later = buildRequest(base, comm(n), { parameters: { limit: 10 }, connection: { apiKey: 'k' }, data: { lastId: 1 }, now: NOW });
     assert.equal(later.qs.occurred_after, undefined);
@@ -255,7 +255,7 @@ test('simulated runs: each event once, in order; a backdated incident recorded l
   assert.deepEqual(makeRun(events, sr, { n: 'watchResolvedIncidents' }), []);
 });
 
-test('simulated runs: more than the limit waits for the next run; more than a page is followed; a first run on a long feed asks only for the last hour', () => {
+test('simulated runs: more than the limit waits for the next run; more than a page is followed; a first run on a long feed asks only for the last 24 hours', () => {
   const events = Array.from({ length: 25 }, (_, i) => ev(i + 1, 'incident.opened', '2026-12-05T10:55:00+00:00'));
   const state = { lastId: 0 };
   assert.deepEqual(makeRun(events, state, { limit: 10 }).map((e) => e.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
@@ -344,6 +344,38 @@ test('the monitor and the incident come from the event: name, address, type, ope
   const none = resolveMap(out, { item: fixture('events').data[2] });
   for (const k of ['monitor_id', 'monitor_name', 'monitor_target', 'monitor_type', 'opened_at', 'closed_at', 'incident_id']) assert.equal(none[k], undefined, k);
   assert.equal(none.event_id, 4840);
+});
+
+test('every value that goes into a path is encoded, and a dot (".." reads another address) is refused: "me/monitors?x=" and ".." stay one segment', () => {
+  const evil = ['me/monitors?x=', '..', '../x', 'a b', 'a#b'];
+  const cases = [
+    ['createMonitor', 'organization', '/organizations/', '/monitors'],
+    ['openMaintenanceWindow', 'organization', '/organizations/', '/maintenance-windows'],
+    ['watchNewIncidents', 'organization', '/organizations/', '/events'],
+    ['watchResolvedIncidents', 'organization', '/organizations/', '/events'],
+    ['getMonitor', 'monitorId', '/monitors/', ''],
+    ['pauseMonitor', 'monitorId', '/monitors/', '/pause'],
+    ['resumeMonitor', 'monitorId', '/monitors/', '/resume'],
+    ['endMaintenanceWindow', 'windowId', '/maintenance-windows/', '/end'],
+  ];
+  for (const [n, param, head, tail] of cases) {
+    for (const value of evil) {
+      const path = buildRequest(base, comm(n), { parameters: { [param]: value, limit: 10 }, connection: { apiKey: 'k' }, data: { lastId: 1 }, now: NOW }).path;
+      assert.ok(path.startsWith(head) && path.endsWith(tail), `${n} ${value}: ${path}`);
+      const segment = path.slice(head.length, path.length - tail.length);
+      assert.ok(!/[/?#. ]/.test(segment), `${n} ${JSON.stringify(value)} leaves "${segment}" in the path`);
+      assert.equal(path.split('/').length, (head + 'x' + tail).split('/').length, `${n} ${value}: the number of segments changed`);
+    }
+    // A real id passes through unchanged.
+    const ok = buildRequest(base, comm(n), { parameters: { [param]: MONITOR_ID, limit: 10 }, connection: { apiKey: 'k' }, data: { lastId: 1 }, now: NOW }).path;
+    assert.equal(ok, `${head}${MONITOR_ID}${tail}`, n);
+  }
+  // The empty organization is "me".
+  assert.equal(req('createMonitor', { target: 'example.com' }).path, '/organizations/me/monitors');
+  // The window id field takes only an id.
+  const w = params('endMaintenanceWindow').find((p) => p.name === 'windowId');
+  assert.ok(new RegExp(w.validate.pattern).test(MONITOR_ID));
+  for (const value of ['..', 'x/y', '../x']) assert.ok(!new RegExp(w.validate.pattern).test(value), value);
 });
 
 test('Create a Monitor sends only what was filled in, to the right organization', () => {
