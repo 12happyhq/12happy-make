@@ -4,7 +4,7 @@
     "type": "select",
     "label": "Organization",
     "required": false,
-    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace.",
+    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace: only that client's events are read.",
     "options": "rpc://listOrganizations"
   },
   {
@@ -21,7 +21,7 @@
     "label": "Limit",
     "required": true,
     "default": 10,
-    "help": "The most incidents one run handles (1 to 100). Incidents opened inside a maintenance window are skipped: no alert goes out for them either.",
+    "help": "The most events one run handles (1 to 100). Events are read oldest first from where the last run stopped, so none is skipped: what is over the limit is handled on the next run. A maintenance window raises no event, so nothing opened inside one is reported. A new scenario's first run looks back 24 hours, so it may start with up to a day of old events, at most this many; a scenario that runs less often than once a day can still miss the first event.",
     "validate": {
       "min": 1,
       "max": 100

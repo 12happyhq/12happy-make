@@ -1,5 +1,5 @@
 {
-  "url": "/monitors/{{parameters.monitorId}}",
+  "url": "/monitors/{{if(contains(parameters.monitorId; \".\"); \"invalid\"; encodeURL(parameters.monitorId))}}",
   "method": "GET",
   "response": {
     "output": {

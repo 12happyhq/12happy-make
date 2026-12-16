@@ -30,7 +30,7 @@
     "module": {
       "watchNewIncidents": {
         "label": "Watch New Incidents",
-        "description": "Triggers when 12happy opens an incident: a monitor is confirmed down or degraded. Make checks on its schedule, so this is not immediate.",
+        "description": "Triggers when 12happy opens an incident: a monitor is confirmed down. Make checks on its schedule, so this is not immediate. It reads the account's event feed from where it last stopped, so no incident is missed.",
         "moduleType": "trigger",
         "connection": "apiKey",
         "codeFiles": {
@@ -42,7 +42,7 @@
       },
       "watchResolvedIncidents": {
         "label": "Watch Resolved Incidents",
-        "description": "Triggers when 12happy resolves an incident: the monitor is back up. Make checks on its schedule, so this is not immediate. Known limit: the API lists closed incidents by when they opened, newest 100 first, so an old incident that closes now is seen only if fewer than 100 closed incidents opened after it.",
+        "description": "Triggers when 12happy resolves an incident: the monitor is back up, from down or from slow. Make checks on its schedule, so this is not immediate. It reads the account's event feed from where it last stopped, so no incident is missed.",
         "moduleType": "trigger",
         "connection": "apiKey",
         "codeFiles": {

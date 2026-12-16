@@ -4,6 +4,6 @@
     "type": "password",
     "label": "API key",
     "required": true,
-    "help": "Create it in the 12happy console under API keys, with the \"For automation tools\" preset (organizations:read, monitors:read, monitors:write, incidents:read). Writing needs an owner, admin or editor key. On the Free plan the one key is shared with the MCP server."
+    "help": "Create it in the 12happy console under API keys with the \"For automation tools\" button: it carries organizations:read, monitors:read, monitors:write, incidents:read and events:read. The two Watch modules need events:read, plus monitors:read or incidents:read for each monitor's address (without one the address is empty). A key made before events:read was added to that button cannot be given it: make a new key and replace it here. Writing needs an owner, admin or editor key. On the Free plan the one key is shared with the MCP server."
   }
 ]

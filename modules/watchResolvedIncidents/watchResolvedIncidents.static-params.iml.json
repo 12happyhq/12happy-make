@@ -4,7 +4,7 @@
     "type": "select",
     "label": "Organization",
     "required": false,
-    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace.",
+    "help": "Leave empty for the organization the API key belongs to. An Agency key can pick a client workspace: only that client's events are read.",
     "options": "rpc://listOrganizations"
   },
   {
@@ -21,7 +21,7 @@
     "label": "Limit",
     "required": true,
     "default": 10,
-    "help": "The most incidents one run handles (1 to 100). Set it to 100 to be safe. Known limit: the API lists closed incidents by when they OPENED, newest first, 100 at most per check, so an old incident that closes now is seen only if fewer than 100 closed incidents opened after it (a long outage that holds many incidents). Incidents opened inside a maintenance window are skipped.",
+    "help": "The most events one run handles (1 to 100). Events are read oldest first from where the last run stopped, so none is skipped: what is over the limit is handled on the next run. A maintenance window raises no event, so nothing opened inside one is reported. A new scenario's first run looks back 24 hours, so it may start with up to a day of old events, at most this many; a scenario that runs less often than once a day can still miss the first event.",
     "validate": {
       "min": 1,
       "max": 100

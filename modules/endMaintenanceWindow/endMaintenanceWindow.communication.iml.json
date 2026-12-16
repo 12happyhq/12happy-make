@@ -1,5 +1,5 @@
 {
-  "url": "/maintenance-windows/{{parameters.windowId}}/end",
+  "url": "/maintenance-windows/{{if(contains(parameters.windowId; \".\"); \"invalid\"; encodeURL(parameters.windowId))}}/end",
   "method": "POST",
   "response": {
     "output": {

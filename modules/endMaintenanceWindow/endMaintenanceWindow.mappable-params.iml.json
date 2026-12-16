@@ -4,6 +4,9 @@
     "type": "text",
     "label": "Maintenance window ID",
     "required": true,
-    "help": "The id from Open a Maintenance Window."
+    "help": "The id from Open a Maintenance Window.",
+    "validate": {
+      "pattern": "^[0-9A-Fa-f-]{36}$"
+    }
   }
 ]
