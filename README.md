@@ -6,7 +6,7 @@ The source of the [12happy](https://12hpy.com) custom app for [Make](https://www
 
 | Module | Type | |
 |---|---|---|
-| Watch New Incidents | polling trigger | An incident opens: a monitor is confirmed down (`incident.opened`). A slow (degraded) monitor is a different event and is not reported. A maintenance window raises no event, so nothing inside one is. |
+| Watch New Incidents | polling trigger | An incident opens: a monitor is down (`incident.opened`). A slow (degraded) monitor is a different event and is not reported. A maintenance window raises no event, so nothing inside one is. |
 | Watch Resolved Incidents | polling trigger | An incident is resolved: the monitor is back up, from down or from slow (`incident.closed`). |
 | Create a Monitor | action | Target required; name, check type, keyword and interval optional. |
 | Get a Monitor | action | One monitor: state, target, interval. |
