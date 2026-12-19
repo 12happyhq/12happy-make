@@ -26,7 +26,7 @@ for (const kind of Object.values(app.components)) for (const c of Object.values(
 const appFiles = [...componentFiles, 'makecomapp.json', ...Object.values(app.generalCodeFiles).filter((f) => f.endsWith('.json'))];
 
 const code = (name, which) => json(modules[name].codeFiles[which]);
-const params = (name) => [...(modules[name].codeFiles['static-params'] ? code(name, 'static-params') : []), ...(modules[name].codeFiles['mappable-params'] ? code(name, 'mappable-params') : [])];
+const params = (name) => [...(modules[name].codeFiles.staticParams ? code(name, 'staticParams') : []), ...(modules[name].codeFiles.mappableParams ? code(name, 'mappableParams') : [])];
 const walkParams = (list, fn) => list.forEach((p) => { fn(p); if (p.spec) walkParams([].concat(p.spec), fn); });
 const MONITOR_ID = '0194f2c0-1111-7222-8333-444455556666';
 

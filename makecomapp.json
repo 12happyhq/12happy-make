@@ -10,10 +10,69 @@
     {
       "label": "Development",
       "baseUrl": "https://eu1.make.com/api",
-      "appId": "twelvehappy",
+      "appId": "twelvehappy-l91156",
       "appVersion": 1,
       "apikeyFile": ".secrets/apikey",
-      "type": "web"
+      "type": "web",
+      "idMapping": {
+        "connection": [
+          {
+            "local": "apiKey",
+            "remote": "twelvehappy-l91156"
+          }
+        ],
+        "module": [
+          {
+            "local": "watchNewIncidents",
+            "remote": "watchNewIncidents"
+          },
+          {
+            "local": "watchResolvedIncidents",
+            "remote": "watchResolvedIncidents"
+          },
+          {
+            "local": "createMonitor",
+            "remote": "createMonitor"
+          },
+          {
+            "local": "getMonitor",
+            "remote": "getMonitor"
+          },
+          {
+            "local": "pauseMonitor",
+            "remote": "pauseMonitor"
+          },
+          {
+            "local": "resumeMonitor",
+            "remote": "resumeMonitor"
+          },
+          {
+            "local": "openMaintenanceWindow",
+            "remote": "openMaintenanceWindow"
+          },
+          {
+            "local": "endMaintenanceWindow",
+            "remote": "endMaintenanceWindow"
+          },
+          {
+            "local": "makeApiCall",
+            "remote": "makeApiCall"
+          }
+        ],
+        "function": [],
+        "rpc": [
+          {
+            "local": "listOrganizations",
+            "remote": "listOrganizations"
+          },
+          {
+            "local": "listMonitors",
+            "remote": "listMonitors"
+          }
+        ],
+        "webhook": [],
+        "endpoint": []
+      }
     }
   ],
   "components": {
@@ -35,7 +94,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/watchNewIncidents/watchNewIncidents.communication.iml.json",
-          "static-params": "modules/watchNewIncidents/watchNewIncidents.static-params.iml.json",
+          "staticParams": "modules/watchNewIncidents/watchNewIncidents.static-params.iml.json",
           "interface": "modules/watchNewIncidents/watchNewIncidents.interface.iml.json",
           "samples": "modules/watchNewIncidents/watchNewIncidents.samples.iml.json"
         }
@@ -47,7 +106,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/watchResolvedIncidents/watchResolvedIncidents.communication.iml.json",
-          "static-params": "modules/watchResolvedIncidents/watchResolvedIncidents.static-params.iml.json",
+          "staticParams": "modules/watchResolvedIncidents/watchResolvedIncidents.static-params.iml.json",
           "interface": "modules/watchResolvedIncidents/watchResolvedIncidents.interface.iml.json",
           "samples": "modules/watchResolvedIncidents/watchResolvedIncidents.samples.iml.json"
         }
@@ -60,7 +119,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/createMonitor/createMonitor.communication.iml.json",
-          "mappable-params": "modules/createMonitor/createMonitor.mappable-params.iml.json",
+          "mappableParams": "modules/createMonitor/createMonitor.mappable-params.iml.json",
           "interface": "modules/createMonitor/createMonitor.interface.iml.json",
           "samples": "modules/createMonitor/createMonitor.samples.iml.json"
         }
@@ -69,11 +128,11 @@
         "label": "Get a Monitor",
         "description": "Gets one monitor: its state, target and interval.",
         "moduleType": "action",
-        "actionCrud": "get",
+        "actionCrud": "read",
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/getMonitor/getMonitor.communication.iml.json",
-          "mappable-params": "modules/getMonitor/getMonitor.mappable-params.iml.json",
+          "mappableParams": "modules/getMonitor/getMonitor.mappable-params.iml.json",
           "interface": "modules/getMonitor/getMonitor.interface.iml.json",
           "samples": "modules/getMonitor/getMonitor.samples.iml.json"
         }
@@ -86,7 +145,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/pauseMonitor/pauseMonitor.communication.iml.json",
-          "mappable-params": "modules/pauseMonitor/pauseMonitor.mappable-params.iml.json",
+          "mappableParams": "modules/pauseMonitor/pauseMonitor.mappable-params.iml.json",
           "interface": "modules/pauseMonitor/pauseMonitor.interface.iml.json",
           "samples": "modules/pauseMonitor/pauseMonitor.samples.iml.json"
         }
@@ -99,7 +158,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/resumeMonitor/resumeMonitor.communication.iml.json",
-          "mappable-params": "modules/resumeMonitor/resumeMonitor.mappable-params.iml.json",
+          "mappableParams": "modules/resumeMonitor/resumeMonitor.mappable-params.iml.json",
           "interface": "modules/resumeMonitor/resumeMonitor.interface.iml.json",
           "samples": "modules/resumeMonitor/resumeMonitor.samples.iml.json"
         }
@@ -112,7 +171,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/openMaintenanceWindow/openMaintenanceWindow.communication.iml.json",
-          "mappable-params": "modules/openMaintenanceWindow/openMaintenanceWindow.mappable-params.iml.json",
+          "mappableParams": "modules/openMaintenanceWindow/openMaintenanceWindow.mappable-params.iml.json",
           "interface": "modules/openMaintenanceWindow/openMaintenanceWindow.interface.iml.json",
           "samples": "modules/openMaintenanceWindow/openMaintenanceWindow.samples.iml.json"
         }
@@ -125,7 +184,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/endMaintenanceWindow/endMaintenanceWindow.communication.iml.json",
-          "mappable-params": "modules/endMaintenanceWindow/endMaintenanceWindow.mappable-params.iml.json",
+          "mappableParams": "modules/endMaintenanceWindow/endMaintenanceWindow.mappable-params.iml.json",
           "interface": "modules/endMaintenanceWindow/endMaintenanceWindow.interface.iml.json",
           "samples": "modules/endMaintenanceWindow/endMaintenanceWindow.samples.iml.json"
         }
@@ -137,7 +196,7 @@
         "connection": "apiKey",
         "codeFiles": {
           "communication": "modules/makeApiCall/makeApiCall.communication.iml.json",
-          "mappable-params": "modules/makeApiCall/makeApiCall.mappable-params.iml.json",
+          "mappableParams": "modules/makeApiCall/makeApiCall.mappable-params.iml.json",
           "interface": "modules/makeApiCall/makeApiCall.interface.iml.json",
           "samples": "modules/makeApiCall/makeApiCall.samples.iml.json"
         }
