@@ -75,7 +75,7 @@ These cannot be shown without Make's own runtime, so they are the owner's first 
 Agents never sign in to Make, accept terms, hold keys or click Publish.
 
 1. A Make account (support@12hpy.com, as the Trello card says), a Make **team for development** separate from any production one, and a Make API key with the scopes `sdk-apps:read` and `sdk-apps:write`. Keep the key in your shell or password manager; the local tooling reads it from `.secrets/apikey`, which `.gitignore` excludes.
-2. In `makecomapp.json` set `origins[0].baseUrl` to your Make zone's API address (it says `eu1` as a placeholder) and decide `appId`: it is `twelvehappy` here, and **an app's name cannot be changed, and a published app cannot be deleted or made private again.**
+2. In `makecomapp.json` set `origins[0].baseUrl` to your Make zone's API address (it says `eu1` as a placeholder) and decide `appId`: it is `twelvehappy-l91156` here (Make adds the suffix to `twelvehappy`), and **an app's name cannot be changed, and a published app cannot be deleted or made private again.**
 3. Deploy these files with Make's tooling (the Make CLI, or the Make Apps Editor for VS Code, which Make marks deprecated). Check "Only inside Make" above.
 4. Test with Elad: connect with a Pro test key, one scenario per module.
 5. **Publish for the invite link** only after the tests pass: it is irreversible.
