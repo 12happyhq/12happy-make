@@ -5,7 +5,7 @@
 //
 // It is NOT Make's runtime. It knows plain paths (parameters.x, item.a.b, body.data[1] with Make's
 // 1-based index, headers.`retry-after`), strings, numbers, true/false, = != and >, and exactly these
-// functions: ifempty, if, join, switch, and for dates addHours and formatDate (UTC) with `now` (scope.now, so a test can fix the clock). Anything else throws, so the app files cannot quietly grow
+// functions: ifempty, if, join, switch, toCollection, and for dates addHours and formatDate (UTC) with `now` (scope.now, so a test can fix the clock). Anything else throws, so the app files cannot quietly grow
 // logic this file does not model. What Make itself does with the result (see README) is not tested here.
 
 const isEmpty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -88,6 +88,9 @@ const FUNCTIONS = {
   ifempty: (a, b) => (isEmpty(a) ? b : a),
   if: (c, a, b) => (truthy(c) ? a : b),
   join: (arr, sep) => (Array.isArray(arr) ? arr.join(sep) : ''),
+  // An array of {key, value} rows as one collection ({ key: value }). Make's standard way to send a list of rows as
+  // headers or a query. Anything that is not an array is an empty collection.
+  toCollection: (arr, keyName, valueName) => Object.fromEntries((Array.isArray(arr) ? arr : []).map((row) => [row?.[keyName], row?.[valueName]])),
   switch: (v, ...rest) => {
     for (let i = 0; i + 1 < rest.length; i += 2) if (rest[i] === v) return rest[i + 1];
     return rest.length % 2 === 1 ? rest[rest.length - 1] : undefined;
@@ -176,7 +179,9 @@ const buildRequest = (base, comm, scope) => ({
   path: template(comm.url, scope),
   qs: resolveMap(comm.qs, scope),
   body: resolveMap(comm.body, scope),
-  headers: resolveMap({ ...base.headers, ...(typeof comm.headers === 'object' ? comm.headers : {}) }, scope),
+  // The module's own headers are added to the base's, and win over a header of the same name (the worst case for the
+  // key: the tests check a user cannot name one Authorization).
+  headers: resolveMap({ ...base.headers, ...(typeof comm.headers === 'string' ? template(comm.headers, scope) : comm.headers) }, scope),
 });
 
 module.exports = { evaluate, template, expressions, pathsIn, resolveMap, buildRequest, isEmpty };

@@ -1,8 +1,8 @@
 {
   "url": "{{parameters.url}}",
   "method": "{{parameters.method}}",
-  "headers": "{{parameters.headers}}",
-  "qs": "{{parameters.qs}}",
+  "headers": "{{toCollection(parameters.headers; \"key\"; \"value\")}}",
+  "qs": "{{toCollection(parameters.qs; \"key\"; \"value\")}}",
   "body": "{{parameters.body}}",
   "response": {
     "output": {
