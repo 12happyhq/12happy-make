@@ -68,7 +68,7 @@ These cannot be shown without Make's own runtime, so they are the owner's first 
    - Make keeps the id of the last returned item even when earlier items of the same run were dropped by the condition; a first run that returns nothing leaves `data.lastId` empty (so the next run is a first run again, as described above).
    - An opened incident fires within the poll time and a resolved one fires once; no duplicates over 24 hours; an incident recorded late with an earlier time still fires.
 6. **A Free key** gets the plan sentence on Open a Maintenance Window; **one scenario returns an API error on purpose** (Make's review asks for it).
-7. **Make an API Call** with a full URL is refused by the field's pattern.
+7. **Make an API Call** with a full URL is refused by the field's pattern. A header named Authorization is refused the same way (the key is ours); its header and query rows are sent as collections (`toCollection`), so the key goes with every call. **Whether Make applies a nested field's pattern to a mapped value is not verified:** the tests check the pattern, not Make.
 
 ## For the owner
 

@@ -435,6 +435,36 @@ test('Make an API Call stays under /v1: the URL must start with a slash and a le
   assert.deepEqual(Object.keys(comm('makeApiCall').response.output).sort(), ['body', 'headers', 'statusCode']);
 });
 
+test('Make an API Call sends the header and query rows as collections, and the key still goes with it (#335)', () => {
+  const c = comm('makeApiCall');
+  // The arrays are {key, value} rows. Passed on raw they replaced the base's headers, and the call went out with no key.
+  assert.equal(c.headers, '{{toCollection(parameters.headers; "key"; "value")}}');
+  assert.equal(c.qs, '{{toCollection(parameters.qs; "key"; "value")}}');
+
+  const send = (parameters) => buildRequest(base, c, { parameters: { url: '/organizations/me/monitors', method: 'GET', ...parameters }, connection: { apiKey: 'k' } });
+
+  const bare = send({});
+  assert.equal(bare.headers.Authorization, 'Bearer k');
+  assert.deepEqual(bare.qs, {});
+
+  const withRows = send({ headers: [{ key: 'X-Request-Id', value: 'abc' }], qs: [{ key: 'per_page', value: '5' }, { key: 'q', value: 'shop' }] });
+  assert.equal(withRows.headers.Authorization, 'Bearer k');
+  assert.equal(withRows.headers['X-Request-Id'], 'abc');
+  assert.equal(withRows.headers.Accept, 'application/json');
+  assert.deepEqual(withRows.qs, { per_page: '5', q: 'shop' });
+
+  // Empty lists, and rows Make leaves empty, change nothing.
+  assert.equal(send({ headers: [], qs: [] }).headers.Authorization, 'Bearer k');
+});
+
+test('Make an API Call cannot be given a header named Authorization, in any case (#335)', () => {
+  const key = params('makeApiCall').find((p) => p.name === 'headers').spec.find((s) => s.name === 'key');
+  const re = new RegExp(key.validate.pattern);
+
+  for (const ok of ['X-Request-Id', 'If-None-Match', 'X_Custom', 'Authorizations', 'X-Authorization', 'Accept-Language']) assert.ok(re.test(ok), ok);
+  for (const bad of ['Authorization', 'authorization', 'AUTHORIZATION', 'aUtHoRiZaTiOn', 'Bad Name', 'X:Y', '', 'X\r\nInjected']) assert.ok(!re.test(bad), JSON.stringify(bad));
+});
+
 // ---------------------------------------------------------------- errors
 
 const failure = (name, extraFields) => {

@@ -44,13 +44,16 @@
     "type": "array",
     "label": "Headers",
     "required": false,
-    "help": "Extra request headers. The key is added for you.",
+    "help": "Extra request headers. The key is added for you, so a header named Authorization is refused.",
     "spec": [
       {
         "name": "key",
         "label": "Key",
         "type": "text",
-        "help": "The header name."
+        "help": "The header name.",
+        "validate": {
+          "pattern": "^(?![Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]$)[A-Za-z0-9_-]+$"
+        }
       },
       {
         "name": "value",
