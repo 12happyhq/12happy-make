@@ -1,9 +1,20 @@
 {
   "url": "{{parameters.url}}",
   "method": "{{parameters.method}}",
-  "headers": "{{toCollection(parameters.headers; \"key\"; \"value\")}}",
+  "headers": {
+    "Authorization": "Bearer {{connection.apiKey}}",
+    "Accept": "application/json",
+    "Content-Type": "application/json",
+    "User-Agent": "12happy-make/1.0.0"
+  },
   "qs": "{{toCollection(parameters.qs; \"key\"; \"value\")}}",
   "body": "{{parameters.body}}",
+  "log": {
+    "sanitize": [
+      "request.headers.authorization",
+      "request.headers.Authorization"
+    ]
+  },
   "response": {
     "output": {
       "body": "{{body}}",
