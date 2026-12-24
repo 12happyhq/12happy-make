@@ -8,6 +8,7 @@
     "User-Agent": "12happy-make/1.0.0"
   },
   "qs": "{{toCollection(parameters.qs; \"key\"; \"value\")}}",
+  "type": "text",
   "body": "{{parameters.body}}",
   "log": {
     "sanitize": [

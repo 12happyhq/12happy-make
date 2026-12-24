@@ -455,6 +455,24 @@ test('Make an API Call carries the key itself, with the same headers as the base
   assert.deepEqual(r.headers, buildRequest(base, {}, { connection: { apiKey: 'k' } }).headers);
 });
 
+test('Make an API Call sends the body text as it is, not as a JSON-encoded string (#335)', () => {
+  const c = comm('makeApiCall');
+  // The default request type is json: the typed text went out as a quoted string and a PATCH changed nothing.
+  assert.equal(c.type, 'text');
+  assert.equal(c.body, '{{parameters.body}}');
+  // The Content-Type is still the module's, so the API reads it as JSON.
+  assert.equal(c.headers['Content-Type'], 'application/json');
+
+  const text = '{"target":"https://example.com/","name":"Shop \\"A\\""}';
+  const r = buildRequest(base, c, { parameters: { url: '/monitors/abc', method: 'PATCH', body: text }, connection: { apiKey: 'k' } });
+  assert.equal(r.body, text);
+  assert.deepEqual(JSON.parse(r.body), { target: 'https://example.com/', name: 'Shop "A"' });
+  assert.equal(r.headers['Content-Type'], 'application/json');
+  // No body, no body.
+  assert.ok(buildRequest(base, c, { parameters: { url: '/monitors', method: 'GET' }, connection: { apiKey: 'k' } }).body === undefined
+    || Object.keys(buildRequest(base, c, { parameters: { url: '/monitors', method: 'GET' }, connection: { apiKey: 'k' } }).body).length === 0);
+});
+
 test('Make an API Call sends the query rows as a collection (#335)', () => {
   const c = comm('makeApiCall');
   assert.equal(c.qs, '{{toCollection(parameters.qs; "key"; "value")}}');
