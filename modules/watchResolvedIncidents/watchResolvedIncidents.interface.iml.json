@@ -51,7 +51,7 @@
     "name": "severity",
     "label": "Severity",
     "type": "text",
-    "help": "Severity as 12happy reports it."
+    "help": "Severity as 12happy reports it. Empty on a resolved incident."
   },
   {
     "name": "status",
@@ -63,13 +63,13 @@
     "name": "cause",
     "label": "Cause",
     "type": "text",
-    "help": "Cause as 12happy reports it."
+    "help": "Cause as 12happy reports it. Empty on a resolved incident."
   },
   {
     "name": "cause_detail",
     "label": "What happened",
     "type": "text",
-    "help": "What happened as 12happy reports it."
+    "help": "What happened as 12happy reports it. Empty on a resolved incident."
   },
   {
     "name": "locations",
