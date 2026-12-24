@@ -65,6 +65,6 @@
     "type": "text",
     "label": "Body",
     "required": false,
-    "help": "The JSON body for POST, PUT and PATCH."
+    "help": "JSON text, sent as is. For POST, PUT and PATCH."
   }
 ]
