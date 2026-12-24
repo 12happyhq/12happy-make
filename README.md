@@ -60,7 +60,7 @@ These cannot be shown without Make's own runtime, so they are the owner's first 
 2. **Empty optional fields are left out** of the query and body (Create a Monitor with only a target must not send `name`, `interval_seconds` and so on as empty strings; Open a Maintenance Window with no monitors must not send `monitors`). `test/iml.js` assumes Make drops them. If Make sends empty strings, the API answers 422 and the fix is in the body mappings.
 3. **The connection test succeeds** with a real key (the base-versus-connection assumption above), and a wrong key shows the 401 sentence.
 4. **`switch`, `if`, `ifempty`, `join`, `encodeURL` and `contains`** behave in Make as the tests model them, including the `headers.\`retry-after\`` access in the 429 message.
-5. **Watch ... Incidents** (the new feed design; Make's docs name `data.lastId` and say nothing of the rest, so all of this is for Elad to see in Make):
+5. **Watch ... Incidents** (the new feed design; Make's docs name `data.lastId` and say nothing of the rest, so all of this is for the owner to see in Make):
    - `{{data.lastId}}` is empty on a new scenario's first run, and holds the last returned item's `id` (a number) afterwards, so `since` works as a query value.
    - For type `id`, ascending, Make passes along every item the API returns after `since` and does not drop or re-order them (the docs recommend descending order and warn about 3200 records).
    - The `pagination.next` (`has_more`, `next_cursor`) is followed until the end, and `response.limit` = `{{parameters.limit}}` is accepted as an expression and caps the items of one run.
@@ -77,14 +77,14 @@ Agents never sign in to Make, accept terms, hold keys or click Publish.
 1. A Make account (support@12hpy.com, as the Trello card says), a Make **team for development** separate from any production one, and a Make API key with the scopes `sdk-apps:read` and `sdk-apps:write`. Keep the key in your shell or password manager; the local tooling reads it from `.secrets/apikey`, which `.gitignore` excludes.
 2. In `makecomapp.json` set `origins[0].baseUrl` to your Make zone's API address (it says `eu1` as a placeholder) and decide `appId`: it is `twelvehappy-l91156` here (Make adds the suffix to `twelvehappy`), and **an app's name cannot be changed, and a published app cannot be deleted or made private again.**
 3. Deploy these files with Make's tooling (the Make CLI, or the Make Apps Editor for VS Code, which Make marks deprecated). Check "Only inside Make" above.
-4. Test with Elad: connect with a Pro test key, one scenario per module.
+4. Test with the owner: connect with a Pro test key, one scenario per module.
 5. **Publish for the invite link** only after the tests pass: it is irreversible.
 6. Fill and submit the public review form (logo PNG or SVG with transparency, support contact, API docs link, homepage, category, your relationship to 12happy), and answer Make's reviewers. Review time and fees are not stated in the docs read for the plan.
 7. When the invite link exists, add it to the `/integrations` page of the website (one small PR).
 
 Listing text:
 
-> Know when your website or API goes down, and when it is back. Start a scenario when a monitor fails or recovers, create or pause monitors, and open a maintenance window before a deploy.
+> Know when your website or API goes down, and when it is back. Start a scenario when a monitor fails or recovers, create or pause monitors, and open a maintenance window before a deploy (Pro and Agency).
 >
 > Homepage: https://12hpy.com. API documentation: https://be.12hpy.com/docs/api
 
